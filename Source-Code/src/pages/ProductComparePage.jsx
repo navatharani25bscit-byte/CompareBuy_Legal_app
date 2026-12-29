@@ -1,0 +1,634 @@
+import { useMemo, useState } from "react";
+import { PRODUCT_CATALOG } from "../utils/productCatalog";
+import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency } from "../utils/compare";
+import { uid } from "../utils/storage";
+
+const MAX_PRODUCTS = 4;
+
+function blankItem() {
+  return {
+    slotId: uid(),
+    name: "",
+    brand: "",
+    category: "Electronics",
+    seller: "",
+    price: "",
+    quantity: "1",
+    shipping: "0",
+    discount: "0",
+    discountType: "percent",
+    taxRate: "0",
+    warrantyMonths: "12",
+    returnDays: "30",
+  };
+}
+
+function fromCatalogEntry(entry) {
+  return { ...entry, slotId: uid(), quantity: entry.quantity !== undefined ? String(entry.quantity) : "1", discountType: entry.discountType || "percent" };
+}
+
+function fromRecord(record) {
+  const opt = (record.options && record.options[0]) || {};
+  return {
+    slotId: uid(),
+    name: record.product || "",
+    brand: record.brand || opt.brand || "",
+    category: record.category || "Electronics",
+    seller: record.shop || opt.seller || "",
+    price: opt.price !== undefined ? String(opt.price) : "",
+    quantity: opt.quantity !== undefined ? String(opt.quantity) : String(record.quantity || "1"),
+    shipping: opt.shipping !== undefined ? String(opt.shipping) : "0",
+    discount: opt.discount !== undefined ? String(opt.discount) : "0",
+    discountType: opt.discountType || record.discountType || "percent",
+    taxRate: opt.taxRate !== undefined ? String(opt.taxRate) : "0",
+    warrantyMonths: opt.warrantyMonths !== undefined && opt.warrantyMonths !== "" ? String(opt.warrantyMonths) : "12",
+    returnDays: opt.returnDays !== undefined && opt.returnDays !== "" ? String(opt.returnDays) : "30",
+  };
+}
+
+function initialSelection(seed) {
+  if (seed?.item) {
+    if (seed.type === "record") return [fromRecord(seed.item), blankItem()];
+    if (seed.type === "product") {
+      const match = PRODUCT_CATALOG.find((p) => p.name.toLowerCase().includes(seed.item.label.toLowerCase()));
+      return [
+        match ? fromCatalogEntry(match) : { ...blankItem(), name: seed.item.label, category: seed.item.category || "Electronics", price: "100" },
+        fromCatalogEntry(PRODUCT_CATALOG[1]),
+      ];
+    }
+    if (seed.type === "brand") {
+      return [
+        { ...fromCatalogEntry(PRODUCT_CATALOG[0]), brand: seed.item.label },
+        fromCatalogEntry(PRODUCT_CATALOG[1]),
+      ];
+    }
+    if (seed.type === "shop") {
+      return [
+        { ...fromCatalogEntry(PRODUCT_CATALOG[0]), seller: seed.item.label },
+        fromCatalogEntry(PRODUCT_CATALOG[1]),
+      ];
+    }
+  }
+  return [fromCatalogEntry(PRODUCT_CATALOG[0]), { ...fromCatalogEntry(PRODUCT_CATALOG[1]), seller: "Best Buy" }];
+}
+
+export default function ProductComparePage({ records, seed, onBack, onSave, onOpenStoreWorkspace, onViewHistory }) {
+  const [items, setItems] = useState(() => initialSelection(seed));
+  const [pickerValue, setPickerValue] = useState("");
+  const [budget, setBudget] = useState("");
+  const [notice, setNotice] = useState("");
+  const [attemptedCompare, setAttemptedCompare] = useState(false);
+
+  const selectionValid = items.length >= 2;
+  const itemIssues = useMemo(() => items.map((it) => {
+    const qtyNum = Number(it.quantity);
+    return {
+      nameMissing: !it.name.trim(),
+      priceInvalid: it.price === "" || Number(it.price) <= 0 || !Number.isFinite(Number(it.price)),
+      qtyInvalid: !Number.isInteger(qtyNum) || qtyNum < 1,
+    };
+  }), [items]);
+
+  const fieldsValid = itemIssues.every((iss) => !iss.nameMissing && !iss.priceInvalid && !iss.qtyInvalid);
+  const canCompare = selectionValid && fieldsValid;
+
+  const comparison = useMemo(() => {
+    const normalized = items.map((it) => {
+      const qtyNum = Number(it.quantity);
+      const qty = Number.isInteger(qtyNum) && qtyNum >= 1 ? qtyNum : 1;
+      return {
+        id: it.slotId,
+        seller: it.seller || "Store",
+        price: Number(it.price) || 0,
+        shipping: Number(it.shipping) || 0,
+        quantity: qty,
+        discount: Number(it.discount) || 0,
+        discountType: it.discountType || "percent",
+        taxRate: Number(it.taxRate) || 0,
+        warrantyMonths: Number(it.warrantyMonths) || 0,
+        returnDays: Number(it.returnDays) || 0,
+        notes: `${it.name} (${it.brand || "—"})`,
+      };
+    });
+    const evaluated = evaluateOptions(normalized, budget);
+    const winner = bestOption(evaluated);
+    const breakdowns = normalized.map((n) => calcPriceBreakdown(n));
+    const unitPrices = breakdowns.map((b, idx) => {
+      const qty = normalized[idx].quantity;
+      return {
+        listUnit: normalized[idx].price,
+        afterDiscountUnit: qty > 0 ? (b.subtotal - b.discountAmount) / qty : b.subtotal,
+        effectiveUnit: qty > 0 ? b.total / qty : b.total,
+      };
+    });
+    const totals = breakdowns.map((b) => b.total);
+    const minTotal = totals.length ? Math.min(...totals) : 0;
+    const maxTotal = totals.length ? Math.max(...totals) : 0;
+    const minEffectiveUnit = unitPrices.length ? Math.min(...unitPrices.map((u) => u.effectiveUnit)) : 0;
+    const maxWarranty = Math.max(...items.map((it) => Number(it.warrantyMonths) || 0), 0);
+    const maxReturn = Math.max(...items.map((it) => Number(it.returnDays) || 0), 0);
+
+    const pairwise = [];
+    for (let i = 0; i < items.length; i += 1) {
+      for (let j = i + 1; j < items.length; j += 1) {
+        const nameI = items[i].name.trim() || `Product ${i + 1}`;
+        const nameJ = items[j].name.trim() || `Product ${j + 1}`;
+        const tI = breakdowns[i].total;
+        const tJ = breakdowns[j].total;
+        const uI = unitPrices[i].effectiveUnit;
+        const uJ = unitPrices[j].effectiveUnit;
+        let totalText = "Same total price";
+        let cheaperTotalIdx = null;
+        if (Math.abs(tI - tJ) >= 0.005) {
+          cheaperTotalIdx = tI < tJ ? i : j;
+          const cheaperTotal = Math.min(tI, tJ);
+          const pct = cheaperTotal > 0 ? (Math.abs(tI - tJ) / cheaperTotal) * 100 : 0;
+          totalText = `${cheaperTotalIdx === i ? nameI : nameJ} is ${formatCurrency(Math.abs(tI - tJ))} (${pct.toFixed(1)}%) cheaper in total`;
+        }
+        let unitText = "Same effective unit price";
+        if (Math.abs(uI - uJ) >= 0.005) {
+          const cheaperUnitIdx = uI < uJ ? i : j;
+          unitText = `${cheaperUnitIdx === i ? nameI : nameJ} is ${formatCurrency(Math.abs(uI - uJ))} cheaper per unit`;
+        }
+        pairwise.push({ key: `${items[i].slotId}-${items[j].slotId}`, label: `${nameI} vs ${nameJ}`, totalText, unitText, cheaperTotalIdx });
+      }
+    }
+
+    return { evaluated, winner, breakdowns, unitPrices, minTotal, maxTotal, minEffectiveUnit, maxWarranty, maxReturn, pairwise };
+  }, [items, budget]);
+
+  function updateItem(slotId, field, value) {
+    setItems((prev) => prev.map((it) => {
+      if (it.slotId !== slotId) return it;
+      if (field === "discountType" && value === "percent" && Number(it.discount) > 100) {
+        return { ...it, discountType: value, discount: "100" };
+      }
+      return { ...it, [field]: value };
+    }));
+    setNotice("");
+  }
+
+  function removeItem(slotId) {
+    setItems((prev) => prev.filter((it) => it.slotId !== slotId));
+    setNotice("");
+  }
+
+  function handlePickSelect(value) {
+    setPickerValue("");
+    setNotice("");
+    if (!value) return;
+    if (items.length >= MAX_PRODUCTS) {
+      setNotice(`You can compare up to ${MAX_PRODUCTS} products at a time. Remove one to add another.`);
+      return;
+    }
+    if (value.startsWith("record:")) {
+      const id = value.slice(7);
+      const rec = (records || []).find((r) => r.id === id);
+      if (rec) setItems((prev) => [...prev, fromRecord(rec)]);
+    } else if (value.startsWith("catalog:")) {
+      const idx = Number(value.slice(8));
+      const entry = PRODUCT_CATALOG[idx];
+      if (entry) setItems((prev) => [...prev, fromCatalogEntry(entry)]);
+    }
+  }
+
+  function addCustomItem() {
+    if (items.length >= MAX_PRODUCTS) {
+      setNotice(`Maximum ${MAX_PRODUCTS} products per comparison.`);
+      return;
+    }
+    setItems((prev) => [...prev, blankItem()]);
+    setNotice("");
+  }
+
+  function loadExample() {
+    setItems([
+      fromCatalogEntry(PRODUCT_CATALOG[0]),
+      { ...fromCatalogEntry(PRODUCT_CATALOG[0]), seller: "Best Buy", price: "139.99", discount: "0", shipping: "4.99", warrantyMonths: "12", returnDays: "15" },
+      { ...fromCatalogEntry(PRODUCT_CATALOG[2]), seller: "Walmart", price: "169.00", discount: "5" },
+    ]);
+    setBudget("200");
+    setNotice("Loaded a 3-product example — adjust prices or terms below.");
+  }
+
+  function runCompare() {
+    setAttemptedCompare(true);
+    if (!canCompare) {
+      document.getElementById("pc-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    setNotice("");
+    document.getElementById("pc-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function handleSaveComparison() {
+    if (!canCompare) {
+      setNotice(selectionValid ? "Enter a product name, price greater than 0, and quantity of at least 1 for every product." : "Select at least 2 products before saving a comparison.");
+      return;
+    }
+    const now = new Date().toISOString();
+    const name = items.map((it) => it.name.trim()).join(" vs ");
+    const record = {
+      id: uid(),
+      product: name,
+      budget: budget || "",
+      category: items[0]?.category || "Electronics",
+      options: comparison.evaluated.map((ev, idx) => ({
+        id: uid(),
+        seller: `${ev.seller} (${items[idx].name.trim().slice(0, 28)})`,
+        price: ev.price,
+        quantity: ev.quantity,
+        shipping: Number(items[idx].shipping) || 0,
+        discount: ev.discount,
+        discountType: ev.discountType,
+        taxRate: ev.taxRate,
+        warrantyMonths: ev.warrantyMonths,
+        returnDays: ev.returnDays,
+        notes: `${items[idx].name.trim()}${items[idx].brand ? ` · ${items[idx].brand}` : ""} · Best overall: ${ev.total === comparison.winner?.total ? "Yes" : "No"}`,
+      })),
+      createdAt: now,
+      updatedAt: now,
+    };
+    onSave(record, false);
+    setNotice("Comparison saved to your local records.");
+  }
+
+  return (
+    <section className="pc-page">
+      <div className="container">
+        <div className="pc-top">
+          <div>
+            <div className="breadcrumb">
+              <button type="button" onClick={onBack}>Home</button>
+              <span>/</span>
+              <span>Product Comparison</span>
+            </div>
+            <p className="eyebrow">Product comparison</p>
+            <h1>Compare Products Side by Side</h1>
+            <p className="section-lead">
+              Select at least two products — unit prices, discounts, taxes, totals, and price differences are calculated automatically and displayed side by side.
+            </p>
+          </div>
+          <div className="pc-top-actions">
+            <button type="button" className="btn btn-outline-teal" onClick={onBack}>← Back to home</button>
+            <button type="button" className="btn btn-secondary" onClick={onOpenStoreWorkspace}>Compare seller offers</button>
+          </div>
+        </div>
+
+        <div className="card pc-picker-card">
+          <div className="pc-picker-head">
+            <div>
+              <h2>1. Select products to compare</h2>
+              <p>Choose 2 to {MAX_PRODUCTS} products. Pick from our catalog, your localStorage records, or create a custom entry.</p>
+            </div>
+            <span className={`pc-count-pill ${selectionValid ? "ok" : "warn"}`}>
+              {items.length} selected {selectionValid ? "✓" : "(need 2+)"}
+            </span>
+          </div>
+
+          <div className="pc-picker-controls">
+            <select value={pickerValue} onChange={(e) => handlePickSelect(e.target.value)} aria-label="Select a product to add">
+              <option value="">+ Add from product catalog or saved records...</option>
+              <optgroup label="Product catalog">
+                {PRODUCT_CATALOG.map((p, idx) => (
+                  <option key={p.name} value={`catalog:${idx}`}>{p.name} — {p.brand}</option>
+                ))}
+              </optgroup>
+              {records && records.length > 0 && (
+                <optgroup label="Your saved purchase records">
+                  {records.map((r) => (
+                    <option key={r.id} value={`record:${r.id}`}>{r.product} ({r.shop || r.options?.[0]?.seller || "Saved"})</option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+            <button type="button" className="btn btn-outline-teal" onClick={addCustomItem} disabled={items.length >= MAX_PRODUCTS}>+ Custom product</button>
+            <button type="button" className="btn btn-secondary" onClick={loadExample}>Load example</button>
+            {items.length > 0 && (
+              <button type="button" className="btn btn-ghost danger" onClick={() => { setItems([]); setNotice(""); }}>Clear all</button>
+            )}
+          </div>
+
+          {(!selectionValid || notice) && (
+            <div className={`pc-notice ${selectionValid ? "info" : "warn"}`} role="status">
+              {!selectionValid ? "Select at least 2 products to run a comparison." : notice}
+            </div>
+          )}
+        </div>
+
+        {items.length > 0 && (
+          <div className="pc-selected-grid">
+            {items.map((it, idx) => {
+              const issues = itemIssues[idx] || {};
+              return (
+                <div className={`card pc-item-card ${attemptedCompare && (issues.nameMissing || issues.priceInvalid || issues.qtyInvalid) ? "invalid" : ""}`} key={it.slotId}>
+                  <div className="pc-item-head">
+                    <span className={`pc-slot-badge s${idx}`}>Product {idx + 1}</span>
+                    <button type="button" className="link-danger" onClick={() => removeItem(it.slotId)} aria-label={`Remove ${it.name || `Product ${idx + 1}`}`}>Remove</button>
+                  </div>
+
+                  <div className="pc-item-fields">
+                    <label className="pc-mini-field span-2">
+                      <span>Product name *</span>
+                      <input
+                        value={it.name}
+                        onChange={(e) => updateItem(it.slotId, "name", e.target.value)}
+                        placeholder="Product name"
+                      />
+                      {attemptedCompare && issues.nameMissing && <small className="field-error">Enter a product name.</small>}
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Brand</span>
+                      <input value={it.brand} onChange={(e) => updateItem(it.slotId, "brand", e.target.value)} placeholder="Brand" />
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Shop</span>
+                      <input value={it.seller} onChange={(e) => updateItem(it.slotId, "seller", e.target.value)} placeholder="Shop" />
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Unit Price ($) *</span>
+                      <input type="number" min="0.01" step="0.01" value={it.price} onChange={(e) => updateItem(it.slotId, "price", e.target.value)} placeholder="0.00" />
+                      {attemptedCompare && issues.priceInvalid && <small className="field-error">Price must be &gt; 0.</small>}
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Quantity *</span>
+                      <input type="number" min="1" step="1" value={it.quantity} onChange={(e) => updateItem(it.slotId, "quantity", e.target.value)} placeholder="1" />
+                      {attemptedCompare && issues.qtyInvalid && <small className="field-error">Whole number &ge; 1.</small>}
+                    </label>
+                    <label className="pc-mini-field span-2">
+                      <span>{it.discountType === "amount" ? "Discount ($ off total)" : "Discount (% off)"}</span>
+                      <div className="pc-discount-input">
+                        <input
+                          type="number"
+                          min="0"
+                          max={it.discountType === "amount" ? undefined : 100}
+                          step={it.discountType === "amount" ? "0.01" : "0.5"}
+                          value={it.discount}
+                          onChange={(e) => updateItem(it.slotId, "discount", e.target.value)}
+                        />
+                        <div className="pc-disc-type" role="group" aria-label="Discount type">
+                          <button type="button" className={it.discountType !== "amount" ? "active" : ""} onClick={() => updateItem(it.slotId, "discountType", "percent")}>%</button>
+                          <button type="button" className={it.discountType === "amount" ? "active" : ""} onClick={() => updateItem(it.slotId, "discountType", "amount")}>$</button>
+                        </div>
+                      </div>
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Shipping ($)</span>
+                      <input type="number" min="0" step="0.01" value={it.shipping} onChange={(e) => updateItem(it.slotId, "shipping", e.target.value)} />
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Tax (%)</span>
+                      <input type="number" min="0" max="100" step="0.1" value={it.taxRate} onChange={(e) => updateItem(it.slotId, "taxRate", e.target.value)} />
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Warranty (mo)</span>
+                      <input type="number" min="0" step="1" value={it.warrantyMonths} onChange={(e) => updateItem(it.slotId, "warrantyMonths", e.target.value)} />
+                    </label>
+                    <label className="pc-mini-field">
+                      <span>Return (days)</span>
+                      <input type="number" min="0" step="1" value={it.returnDays} onChange={(e) => updateItem(it.slotId, "returnDays", e.target.value)} />
+                    </label>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="card pc-run-bar">
+          <div className="pc-budget-field">
+            <label htmlFor="pc-budget">Budget (optional, $)</label>
+            <input id="pc-budget" type="number" min="0" step="0.01" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="e.g., 300" />
+          </div>
+          <div className="pc-run-actions">
+            <button type="button" className="btn btn-primary" onClick={runCompare}>Compare Products</button>
+            <button type="button" className="btn btn-outline-teal" onClick={handleSaveComparison} disabled={!canCompare}>Save Comparison</button>
+            {notice && items.length >= 2 && <span className="pc-save-note">{notice}</span>}
+          </div>
+        </div>
+
+        <div className="pc-results-wrap" id="pc-results">
+          {!canCompare ? (
+            <div className="card pc-results-empty">
+              <p className="empty-title">Comparison results appear here</p>
+              <p className="empty-text">
+                {!selectionValid
+                  ? "You need at least 2 selected products to compare. Add another product using the selector above."
+                  : "Enter a valid name, price greater than $0, and whole quantity of at least 1 for each product."}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="pc-winner-banner">
+                <div>
+                  <span className="pc-winner-label">Best overall value</span>
+                  <h3>{items[comparison.evaluated.indexOf(comparison.winner)]?.name || comparison.winner.seller}</h3>
+                  <p>
+                    Total {formatCurrency(comparison.winner.total)} · Best price highlight: {formatCurrency(comparison.minTotal)}
+                    {comparison.maxTotal > comparison.minTotal && ` · Saves ${formatCurrency(comparison.maxTotal - comparison.minTotal)} vs highest price`}
+                  </p>
+                </div>
+                <button type="button" className="btn btn-primary" onClick={handleSaveComparison}>Save this comparison</button>
+              </div>
+
+              <div className="card pc-table-card">
+                <div className="pc-table-scroll">
+                  <table className="pc-compare-table">
+                    <thead>
+                      <tr>
+                        <th className="pc-attr-col">Attribute</th>
+                        {items.map((it, idx) => (
+                          <th key={it.slotId} className={comparison.winner?.id === it.slotId ? "col-winner" : ""}>
+                            <div className="pc-th-product">
+                              <span className={`pc-slot-badge s${idx}`}>#{idx + 1}</span>
+                              <strong>{it.name}</strong>
+                              {it.brand && <small>{it.brand}</small>}
+                            </div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="pc-attr-col">Shop / Seller</td>
+                        {items.map((it) => <td key={it.slotId}>{it.seller || "—"}</td>)}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Category</td>
+                        {items.map((it) => <td key={it.slotId}><span className="hpt-cat">{it.category}</span></td>)}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Quantity</td>
+                        {items.map((it) => {
+                          const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
+                          return <td key={it.slotId}>{qty} {qty === 1 ? "unit" : "units"}</td>;
+                        })}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Unit Price (before discount)</td>
+                        {comparison.unitPrices.map((u, idx) => <td key={items[idx].slotId}>{formatCurrency(u.listUnit)}</td>)}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Discount</td>
+                        {items.map((it, idx) => {
+                          const b = comparison.breakdowns[idx];
+                          const offPct = b.subtotal > 0 ? (b.discountAmount / b.subtotal) * 100 : 0;
+                          return (
+                            <td key={it.slotId} className={b.discountAmount > 0 ? "cell-good" : ""}>
+                              {b.discountAmount > 0 ? `-${formatCurrency(b.discountAmount)}` : "None"}
+                              {b.discountAmount > 0 && <small className="cell-sub">{offPct.toFixed(1)}% off</small>}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Subtotal after discount</td>
+                        {comparison.breakdowns.map((b, idx) => (
+                          <td key={items[idx].slotId}>
+                            {formatCurrency(b.taxable)}
+                            <small className="cell-sub">{items[idx].quantity || 1} × {formatCurrency(comparison.unitPrices[idx].afterDiscountUnit)}</small>
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Shipping</td>
+                        {items.map((it, idx) => (
+                          <td key={it.slotId}>{comparison.breakdowns[idx].shippingAmount === 0 ? "Free" : formatCurrency(comparison.breakdowns[idx].shippingAmount)}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Tax</td>
+                        {items.map((it, idx) => (
+                          <td key={it.slotId}>
+                            {formatCurrency(comparison.breakdowns[idx].taxAmount)}
+                            <small className="cell-sub">{it.taxRate || 0}% tax</small>
+                          </td>
+                        ))}
+                      </tr>
+                      <tr className="pc-total-row">
+                        <td className="pc-attr-col">Total Price</td>
+                        {items.map((it, idx) => (
+                          <td key={it.slotId} className={comparison.breakdowns[idx].total === comparison.minTotal ? "cell-best-price" : ""}>
+                            <strong>{formatCurrency(comparison.breakdowns[idx].total)}</strong>
+                            {comparison.breakdowns[idx].total === comparison.minTotal && <span className="best-tag">Lowest total</span>}
+                            {Number(budget) > 0 && (
+                              <small className={comparison.breakdowns[idx].total <= Number(budget) ? "within-b" : "over-b"}>
+                                {comparison.breakdowns[idx].total <= Number(budget) ? "Within budget" : "Over budget"}
+                              </small>
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr className="pc-unit-row">
+                        <td className="pc-attr-col">Unit Price (effective, total ÷ qty)</td>
+                        {comparison.unitPrices.map((u, idx) => {
+                          const isLowestUnit = Math.abs(u.effectiveUnit - comparison.minEffectiveUnit) < 0.000001;
+                          return (
+                            <td key={items[idx].slotId} className={isLowestUnit ? "cell-best-unit" : ""}>
+                              <strong>{formatCurrency(u.effectiveUnit)}</strong>
+                              <small className="cell-sub">per single unit</small>
+                              {isLowestUnit && <span className="best-tag">Best unit price</span>}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                      <tr className="pc-diff-row">
+                        <td className="pc-attr-col">Price Difference (vs lowest total)</td>
+                        {comparison.breakdowns.map((b, idx) => {
+                          const diff = b.total - comparison.minTotal;
+                          const pct = comparison.minTotal > 0 ? (diff / comparison.minTotal) * 100 : 0;
+                          return (
+                            <td key={items[idx].slotId} className={diff < 0.005 ? "cell-diff-low" : "cell-diff-higher"}>
+                              {diff < 0.005 ? (
+                                <span className="diff-zero">— (Cheapest total)</span>
+                              ) : (
+                                <>
+                                  <strong>+{formatCurrency(diff)}</strong>
+                                  <small className="cell-sub">+{pct.toFixed(1)}% more</small>
+                                </>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                      <tr className="pc-diff-row">
+                        <td className="pc-attr-col">Unit Price Difference (vs best unit)</td>
+                        {comparison.unitPrices.map((u, idx) => {
+                          const diffU = u.effectiveUnit - comparison.minEffectiveUnit;
+                          const pctU = comparison.minEffectiveUnit > 0 ? (diffU / comparison.minEffectiveUnit) * 100 : 0;
+                          return (
+                            <td key={items[idx].slotId} className={diffU < 0.005 ? "cell-diff-low" : "cell-diff-higher"}>
+                              {diffU < 0.005 ? (
+                                <span className="diff-zero">— (Best per unit)</span>
+                              ) : (
+                                <>
+                                  <strong>+{formatCurrency(diffU)}</strong>
+                                  <small className="cell-sub">/unit (+{pctU.toFixed(1)}%)</small>
+                                </>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Warranty</td>
+                        {items.map((it) => (
+                          <td key={it.slotId} className={(Number(it.warrantyMonths) || 0) === comparison.maxWarranty && comparison.maxWarranty > 0 ? "cell-good" : ""}>
+                            {it.warrantyMonths || 0} months
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Return Window</td>
+                        {items.map((it) => (
+                          <td key={it.slotId} className={(Number(it.returnDays) || 0) === comparison.maxReturn && comparison.maxReturn > 0 ? "cell-good" : ""}>
+                            {it.returnDays || 0} days
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="pc-attr-col">Value Score</td>
+                        {comparison.evaluated.map((ev) => (
+                          <td key={ev.id}>
+                            <span className={`score-badge ${ev.valueScore >= 60 ? "good" : ev.valueScore >= 35 ? "mid" : "low"}`}>{ev.valueScore}/100</span>
+                          </td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="pc-formula-note">
+                Formulas: <strong>Discount</strong> = list subtotal × discount % (or $ amount, capped at subtotal) · <strong>Tax</strong> = (subtotal − discount) × tax % · <strong>Total</strong> = subtotal − discount + tax + shipping · <strong>Effective unit price</strong> = total ÷ quantity.
+              </div>
+
+              <div className="pc-diff-section">
+                <h3>Automatic Price Differences</h3>
+                <div className="pc-diff-grid">
+                  {comparison.pairwise.map((p) => (
+                    <div className="card pc-diff-card" key={p.key}>
+                      <div className="pc-diff-card-head">
+                        <span className="pc-diff-pair">{p.label}</span>
+                        {p.cheaperTotalIdx !== null && (
+                          <span className={`pc-slot-badge s${p.cheaperTotalIdx}`}>#{p.cheaperTotalIdx + 1} lower total</span>
+                        )}
+                      </div>
+                      <p className="pc-diff-main">{p.totalText}</p>
+                      <p className="pc-diff-sub">{p.unitText}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pc-bottom-note">
+                <span>Want to compare multiple offers of one product instead? Use “Compare seller offers” at the top. To view all saved comparisons, open Purchase History.</span>
+                <button type="button" className="auth-switch-link" onClick={onViewHistory}>Open Purchase History →</button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

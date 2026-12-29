@@ -1,0 +1,15 @@
+export const PRODUCT_CATALOG = [
+  { name: "Sony WH-CH720N Headphones", brand: "Sony", category: "Electronics", seller: "Amazon", price: "149.99", shipping: "0", discount: "10", discountType: "percent", taxRate: "8", warrantyMonths: "12", returnDays: "30" },
+  { name: "Apple AirPods Pro (2nd Gen)", brand: "Apple", category: "Electronics", seller: "Best Buy", price: "249.00", shipping: "0", discount: "5", discountType: "percent", taxRate: "8", warrantyMonths: "12", returnDays: "15" },
+  { name: "Bose QuietComfort Earbuds", brand: "Bose", category: "Electronics", seller: "Amazon", price: "199.00", shipping: "5.99", discount: "0", discountType: "percent", taxRate: "7.5", warrantyMonths: "12", returnDays: "30" },
+  { name: "Samsung Galaxy Watch6", brand: "Samsung", category: "Electronics", seller: "Samsung Store", price: "299.99", shipping: "0", discount: "15", discountType: "percent", taxRate: "8", warrantyMonths: "24", returnDays: "30" },
+  { name: "Apple Watch SE", brand: "Apple", category: "Electronics", seller: "Target", price: "249.00", shipping: "0", discount: "0", discountType: "percent", taxRate: "8", warrantyMonths: "12", returnDays: "15" },
+  { name: "Dell Inspiron 14 Laptop", brand: "Dell", category: "Electronics", seller: "Dell.com", price: "649.99", shipping: "0", discount: "10", discountType: "percent", taxRate: "8", warrantyMonths: "12", returnDays: "30" },
+  { name: "Lenovo IdeaPad Slim 5", brand: "Lenovo", category: "Electronics", seller: "Amazon", price: "599.00", shipping: "0", discount: "8", discountType: "percent", taxRate: "8", warrantyMonths: "12", returnDays: "30" },
+  { name: "LG 65-inch OLED evo TV", brand: "LG", category: "Electronics", seller: "Best Buy", price: "1299.99", shipping: "0", discount: "12", discountType: "percent", taxRate: "8", warrantyMonths: "24", returnDays: "15" },
+  { name: "Samsung 65-inch QLED TV", brand: "Samsung", category: "Electronics", seller: "Amazon", price: "1199.99", shipping: "0", discount: "15", discountType: "percent", taxRate: "8", warrantyMonths: "12", returnDays: "30" },
+  { name: "Bosch 800 Series Dishwasher", brand: "Bosch", category: "Appliances", seller: "Home Depot", price: "949.00", shipping: "49.99", discount: "5", discountType: "percent", taxRate: "8", warrantyMonths: "24", returnDays: "30" },
+  { name: "Whirlpool Front Load Washer", brand: "Whirlpool", category: "Appliances", seller: "Lowe's", price: "749.00", shipping: "29.99", discount: "10", discountType: "percent", taxRate: "8", warrantyMonths: "12", returnDays: "30" },
+  { name: "Dyson V8 Cordless Vacuum", brand: "Dyson", category: "Appliances", seller: "Walmart", price: "399.99", shipping: "0", discount: "10", discountType: "percent", taxRate: "7.5", warrantyMonths: "24", returnDays: "30" },
+  { name: "Philips Air Fryer XL", brand: "Philips", category: "Home", seller: "Target", price: "129.95", shipping: "0", discount: "15", discountType: "percent", taxRate: "8", warrantyMonths: "24", returnDays: "30" },
+];
