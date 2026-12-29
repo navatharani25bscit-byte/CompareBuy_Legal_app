@@ -3,6 +3,8 @@ import {
   COMPLAINT_ISSUES,
   REMEDY_OPTIONS,
   BILLING_ERROR_TYPES,
+  PAYMENT_METHODS,
+  OFFICIAL_NCH_RESOURCES,
   createDefaultDraftForm,
   loadDraftForm,
   persistDraftForm,
@@ -42,6 +44,9 @@ const ISSUE_ICONS = {
       <path d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10M4 14l1 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </>
   ),
+  unfair: (
+    <path d="M12 3v18M8 21h8M4 8h16M5.5 8 3 14h5L5.5 8ZM18.5 8 16 14h5l-2.5-6Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  ),
 };
 
 function DraftBlock({ block }) {
@@ -66,6 +71,7 @@ export default function ComplaintDraftPage({ records, onBack, onOpenAwareness })
   const [form, setForm] = useState(loadDraftForm);
   const [kind, setKind] = useState("letter");
   const [copied, setCopied] = useState(false);
+  const [copiedRes, setCopiedRes] = useState("");
   const [savedMsg, setSavedMsg] = useState("");
   const [recordPick, setRecordPick] = useState("");
 
@@ -129,6 +135,16 @@ export default function ComplaintDraftPage({ records, onBack, onOpenAwareness })
       setTimeout(() => setCopied(false), 2500);
     } else {
       setSavedMsg("Copy failed — select the text to copy manually");
+    }
+  }
+
+  async function handleCopyResource(id, text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedRes(id);
+      setTimeout(() => setCopiedRes(""), 2000);
+    } catch {
+      setSavedMsg("Copy unavailable — note down: " + text);
     }
   }
 
@@ -262,6 +278,14 @@ export default function ComplaintDraftPage({ records, onBack, onOpenAwareness })
                   <input value={form.product} onChange={(e) => updateField("product", e.target.value)} placeholder="e.g., Samsung Refrigerator 253L / Smartphone XYZ" />
                 </label>
                 <label className="cd-field">
+                  <span>Brand (optional)</span>
+                  <input value={form.brand || ""} onChange={(e) => updateField("brand", e.target.value)} placeholder="e.g., Samsung, Sony, Boat" />
+                </label>
+                <label className="cd-field">
+                  <span>Quantity</span>
+                  <input type="number" min="1" step="1" value={form.quantity || "1"} onChange={(e) => updateField("quantity", e.target.value)} />
+                </label>
+                <label className="cd-field">
                   <span>Order ID / Bill number</span>
                   <input value={form.orderId} onChange={(e) => updateField("orderId", e.target.value)} placeholder="e.g., INV-2026-4582" />
                 </label>
@@ -276,6 +300,16 @@ export default function ComplaintDraftPage({ records, onBack, onOpenAwareness })
                 <label className="cd-field">
                   <span>Complaint / notice date</span>
                   <input type="date" value={form.complaintDate} onChange={(e) => updateField("complaintDate", e.target.value)} />
+                </label>
+                <label className="cd-field">
+                  <span>Payment method</span>
+                  <select value={form.paymentMethod || PAYMENT_METHODS[0]} onChange={(e) => updateField("paymentMethod", e.target.value)}>
+                    {PAYMENT_METHODS.map((pm) => <option key={pm} value={pm}>{pm}</option>)}
+                  </select>
+                </label>
+                <label className="cd-field">
+                  <span>Seller ticket / NCH docket ID</span>
+                  <input value={form.ticketId || ""} onChange={(e) => updateField("ticketId", e.target.value)} placeholder="Optional reference no." />
                 </label>
               </div>
 
@@ -357,6 +391,17 @@ export default function ComplaintDraftPage({ records, onBack, onOpenAwareness })
                 </div>
               )}
 
+              {form.issueType === "unfair" && (
+                <div className="cd-specific-box">
+                  <div className="cd-fields-grid">
+                    <label className="cd-field cd-span-2">
+                      <span>Describe the unfair practice or one-sided term *</span>
+                      <textarea rows={3} value={form.unfairDetails || ""} onChange={(e) => updateField("unfairDetails", e.target.value)} placeholder="e.g., Store refused to sell the phone without an extra ₹2,499 warranty add-on, or stamped 'No refund ever' to refuse a defective product return." />
+                    </label>
+                  </div>
+                </div>
+              )}
+
               <div className="cd-sub-label">Relief / remedies you want to ask for</div>
               <div className="cd-remedies-grid">
                 {REMEDY_OPTIONS.map((opt) => (
@@ -427,6 +472,60 @@ export default function ComplaintDraftPage({ records, onBack, onOpenAwareness })
             </div>
           </div>
         </div>
+
+        <section className="card cdn-section" aria-labelledby="cdn-heading">
+          <div className="cdn-head">
+            <div>
+              <p className="eyebrow">Official Government Resources · India</p>
+              <h2 id="cdn-heading">National Consumer Helpline &amp; Official Filing Channels</h2>
+              <p>Use these official channels from the Department of Consumer Affairs to submit your complaint draft, track your docket, or file electronically.</p>
+            </div>
+            <span className="cdn-tollfree-pill">
+              <span>Toll-Free Helpline</span>
+              <strong>1915</strong>
+            </span>
+          </div>
+
+          <div className="cdn-grid">
+            {OFFICIAL_NCH_RESOURCES.map((res) => (
+              <article key={res.id} className="cdn-card">
+                <span className="cdn-badge">{res.badge}</span>
+                <h3>{res.title}</h3>
+                <strong className="cdn-value">{res.value}</strong>
+                <small className="cdn-alt">{res.alt}</small>
+                <p>{res.desc}</p>
+                <div className="cdn-actions">
+                  <a
+                    href={res.href}
+                    className="btn btn-primary btn-small"
+                    {...(res.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    {res.actionLabel}
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-small"
+                    onClick={() => handleCopyResource(res.id, res.copyText)}
+                  >
+                    {copiedRes === res.id ? "Copied!" : "Copy"}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="cdn-checklist-box">
+            <strong>Keep these ready before filing on NCH (1915) or e-Daakhil:</strong>
+            <ul>
+              <li>Tax invoice / bill or order confirmation</li>
+              <li>UPI / card / bank payment reference</li>
+              <li>Product / defect photos or ad screenshots</li>
+              <li>Warranty card &amp; serial / model number</li>
+              <li>Copy of prior email/chat complaint to seller</li>
+              <li>Written draft generated above</li>
+            </ul>
+          </div>
+        </section>
 
         <div className="notice-banner cd-disclaimer">
           <div className="notice-banner-icon" aria-hidden="true">

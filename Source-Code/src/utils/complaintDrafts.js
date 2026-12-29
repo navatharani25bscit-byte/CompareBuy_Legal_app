@@ -74,6 +74,68 @@ export const COMPLAINT_ISSUES = [
     ],
     defaultRemedies: ["full_refund", "ad_compensation"],
   },
+  {
+    id: "unfair",
+    label: "Unfair Trade Practice",
+    tagline: "Forced add-ons, 'no refund' stamps, or unfair terms",
+    shortSubject: "unfair trade practices and one-sided / deceptive terms imposed on the consumer",
+    lawBasis: "Section 2(47) (Unfair Trade Practices), Section 2(46) (Unfair Contracts), Section 2(9)(iii) (Right to Choose), and Section 38 of the Consumer Protection Act, 2019",
+    groundPoints: [
+      "Forcing a consumer to buy unwanted add-ons, applying deceptive pricing, or using one-sided clauses such as 'No refund under any condition' violates Section 2(47) and Section 2(46) of the Consumer Protection Act, 2019.",
+      "Such practices deny the consumer's Right to Choose under Section 2(9)(iii) and cannot override statutory remedies guaranteed by the Act.",
+      "The Opposite Party is liable to cease the unfair practice, refund wrongfully retained amounts, and compensate the consumer.",
+    ],
+    defaultRemedies: ["full_refund", "ad_compensation"],
+  },
+];
+
+export const PAYMENT_METHODS = ["UPI / Digital Wallet", "Credit / Debit Card", "Net Banking", "Cash", "EMI / Finance"];
+
+export const OFFICIAL_NCH_RESOURCES = [
+  {
+    id: "nch-call",
+    badge: "Toll-Free Call",
+    title: "National Consumer Helpline (NCH)",
+    value: "1915",
+    alt: "Alt: 1800-11-4000 · Short code / SMS: 8800001915",
+    desc: "Government of India toll-free helpdesk to register grievances, get legal guidance, and track docket status.",
+    href: "tel:1915",
+    actionLabel: "Call 1915",
+    copyText: "1915",
+  },
+  {
+    id: "nch-portal",
+    badge: "Official Portal",
+    title: "NCH / INGRAM Online Portal",
+    value: "consumerhelpline.gov.in",
+    alt: "Department of Consumer Affairs",
+    desc: "Submit your complaint draft online with invoice photos and track resolution directly with partner companies.",
+    href: "https://consumerhelpline.gov.in",
+    actionLabel: "Open NCH Portal ↗",
+    copyText: "https://consumerhelpline.gov.in",
+  },
+  {
+    id: "edaakhil",
+    badge: "Formal Filing",
+    title: "e-Daakhil Consumer Commission Portal",
+    value: "edaakhil.nic.in",
+    alt: "District / State / National Commissions",
+    desc: "File formal consumer complaints electronically, pay nominal filing fees, upload evidence, and attend e-hearings.",
+    href: "https://edaakhil.nic.in",
+    actionLabel: "Open e-Daakhil ↗",
+    copyText: "https://edaakhil.nic.in",
+  },
+  {
+    id: "doca",
+    badge: "Regulator Info",
+    title: "Department of Consumer Affairs (CCPA)",
+    value: "consumeraffairs.nic.in",
+    alt: "Laws, Rules & Public Notices",
+    desc: "Access official texts of the Consumer Protection Act, 2019, E-Commerce Rules, 2020, and CCPA advisories.",
+    href: "https://consumeraffairs.nic.in",
+    actionLabel: "Visit DoCA ↗",
+    copyText: "https://consumeraffairs.nic.in",
+  },
 ];
 
 export const REMEDY_OPTIONS = [
@@ -105,6 +167,11 @@ export function createDefaultDraftForm() {
     sellerAddress: "",
     districtName: "",
     product: "",
+    brand: "",
+    quantity: "1",
+    paymentMethod: PAYMENT_METHODS[0],
+    ticketId: "",
+    unfairDetails: "",
     orderId: "",
     purchaseDate: TODAY,
     complaintDate: TODAY,
@@ -186,13 +253,20 @@ export function getMissingDraftFields(form) {
   if (form.issueType === "overcharging" && (form.expectedPrice === "" || Number(form.expectedPrice) <= 0)) missing.push("MRP / correct price");
   if (form.issueType === "defective" && !form.defectDetails.trim()) missing.push("Defect description");
   if (form.issueType === "misleading" && (!form.adClaim.trim() || !form.actualReceived.trim())) missing.push("Ad claim & actual item details");
+  if (form.issueType === "unfair" && !String(form.unfairDetails || "").trim()) missing.push("Unfair practice details");
   return missing;
 }
 
 function issueSpecificNarrative(form, amt) {
   const orderText = form.orderId.trim() ? ` (Order / Invoice No. ${form.orderId.trim()})` : "";
   const dateText = fmtDateIN(form.purchaseDate) || "[Purchase Date]";
-  const productText = form.product.trim() || "[Product / Service Name]";
+  const baseProduct = form.product.trim() || "[Product / Service Name]";
+  const brandPart = String(form.brand || "").trim() ? ` (${String(form.brand).trim()})` : "";
+  const qtyNum = Number(form.quantity);
+  const qtyPart = Number.isInteger(qtyNum) && qtyNum > 1 ? ` — Qty: ${qtyNum}` : "";
+  const productText = `${baseProduct}${brandPart}${qtyPart}`;
+  const payPart = form.paymentMethod ? ` via ${form.paymentMethod}` : "";
+  const ticketNote = String(form.ticketId || "").trim() ? ` Previous grievance / NCH docket reference: ${String(form.ticketId).trim()}.` : "";
   const paidText = moneyOrPlaceholder(amt.paid, "[Amount Paid]");
 
   if (form.issueType === "overcharging") {
@@ -243,14 +317,27 @@ function issueSpecificNarrative(form, amt) {
     };
   }
 
+  if (form.issueType === "unfair") {
+    const unfairText = String(form.unfairDetails || "").trim() || "[Describe the unfair practice, forced add-on, or refusal]";
+    return {
+      facts: [
+        `That on ${dateText}, the undersigned purchased / sought to purchase ${productText} from the Opposite Party / Seller${orderText} and paid a sum of ${paidText}${payPart}.`,
+        `That the Opposite Party engaged in the following unfair trade practice / imposed unfair terms: ${unfairText}.${ticketNote}`,
+        "That deceptive pricing, forced bundling, refusing legitimate warranty/refund rights, or citing one-sided 'No refund ever' clauses are void and prohibited under the Consumer Protection Act, 2019.",
+        "That the consumer has suffered financial loss, denial of fair choice, and inconvenience due to the Opposite Party's unlawful conduct.",
+      ],
+      introLine: "unfair trade practice and imposition of unlawful, one-sided terms",
+    };
+  }
+
   const claimText = form.adClaim.trim() || "[Advertisement claim / promise]";
   const actualText = form.actualReceived.trim() || "[What was actually delivered / reality]";
   const sourceText = form.adSource || "[Advertisement source]";
   return {
     facts: [
-      `That on ${dateText}, influenced by an advertisement seen on ${sourceText}, the undersigned purchased ${productText} from the Opposite Party${orderText} at a price of ${paidText}.`,
+      `That on ${dateText}, influenced by an advertisement seen on ${sourceText}, the undersigned purchased ${productText} from the Opposite Party${orderText} at a price of ${paidText}${payPart}.`,
       `That the said advertisement / promotional material explicitly represented and claimed: "${claimText}".`,
-      `That upon delivery / availment, the consumer found that the reality was completely different, namely: "${actualText}".`,
+      `That upon delivery / availment, the consumer found that the reality was completely different, namely: "${actualText}".${ticketNote}`,
       "That such a glaring disparity between the advertised claims and the actual product/service amounts to a misleading advertisement and deceptive trade practice intended to lure consumers into making a purchase.",
     ],
     introLine: "issuing a false and misleading advertisement and making deceptive claims to induce purchase",
@@ -374,6 +461,8 @@ export function recordToDraftPatch(record) {
   const dateSource = record.purchaseDate || (record.createdAt ? String(record.createdAt).slice(0, 10) : "");
   return {
     product: record.product || "",
+    brand: record.brand || opt.brand || "",
+    quantity: opt.quantity !== undefined && opt.quantity !== "" ? String(opt.quantity) : "1",
     sellerName: shop,
     amountPaid: amount !== "" ? String(amount) : "",
     expectedPrice: opt.price !== undefined && opt.price !== "" ? String(roundMoney(opt.price * (Number(opt.quantity) || 1))) : "",
