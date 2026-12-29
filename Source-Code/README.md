@@ -1,4 +1,8 @@
-﻿# CompareBuy - Legal Awareness
+﻿<p align="center">
+  <img src="./public/logo.svg" alt="CompareBuy logo" width="96" height="96" />
+</p>
+
+# CompareBuy - Legal Awareness
 
 Professional consumer technology platform built with React + Vite. It helps users record purchase options, compare total cost/terms side by side, save local comparison records, and review practical consumer-awareness guidance.
 

@@ -1,9 +1,12 @@
-﻿export default function About() {
+﻿import BrandLogo from "./BrandLogo";
+
+export default function About() {
   return (
     <section className="section page-block" id="about">
       <div className="container about-layout">
         <div className="section-head">
           <div>
+            <BrandLogo size={56} className="about-logo" />
             <p className="eyebrow">About CompareBuy</p>
             <h2>Clear tools for everyday consumer decisions.</h2>
             <p className="section-lead">CompareBuy is a consumer technology platform designed to make purchase decisions transparent. We help people record the facts, compare real costs, and understand lawful next steps before they buy.</p>

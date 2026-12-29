@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./Source-Code/public/logo.svg" alt="CompareBuy logo" width="96" height="96" />
+</p>
+
 # CompareBuy_Legal_app
 
 **Domain:** CompareBuy — a consumer purchase comparison and legal awareness platform (CompareBuy – Legal Awareness).

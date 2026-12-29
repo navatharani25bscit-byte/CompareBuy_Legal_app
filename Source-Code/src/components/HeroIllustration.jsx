@@ -65,8 +65,11 @@
         <rect x="0" y="0" width="376" height="336" rx="24" fill="#FFFFFF" />
         <rect x="0.5" y="0.5" width="375" height="335" rx="24" stroke="#E2ECEF" />
 
-        <rect x="26" y="26" width="28" height="28" rx="8" fill="#162A3D" />
-        <path d="M32 35h16M34 40l3 5 3-5M43 40l3 5 3-5" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="26" y="26" width="28" height="28" rx="8" fill="#132A40" />
+        <path d="M35 34v-2a5 5 0 0 1 10 0v2" stroke="#F2C573" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M31 33h18l-1.2 15a2.5 2.5 0 0 1-2.5 2.3h-10.6a2.5 2.5 0 0 1-2.5-2.3L31 33Z" fill="#FFFFFF" />
+        <rect x="35" y="38" width="10" height="2.6" rx="1.3" fill="#26435E" />
+        <rect x="35" y="42.5" width="6" height="2.6" rx="1.3" fill="#1F8A7A" />
         <text x="64" y="44" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="15" fill="#162A3D">CompareBuy</text>
         <rect x="268" y="28" width="82" height="24" rx="12" fill="#E7F4F2" />
         <text x="285" y="44" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="10" fill="#176D61">3 STORES</text>

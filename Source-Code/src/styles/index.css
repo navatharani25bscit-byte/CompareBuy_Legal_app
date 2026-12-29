@@ -4019,3 +4019,10 @@ ul { list-style: none; }
   .quick-action-card { padding: 22px; border-radius: 18px; }
   .quick-action-desc { min-height: 0; }
 }
+
+.about-logo {
+  display: block;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(15, 31, 48, 0.14);
+}
