@@ -1,1 +1,1 @@
-# CompareBuy_app
+# CompareBuy_Legal_app
