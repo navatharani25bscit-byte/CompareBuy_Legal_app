@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { PRODUCT_CATALOG } from "../utils/productCatalog";
-import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency } from "../utils/compare";
+import { evaluateOptions, bestOption, calcPriceBreakdown, calcPriceDifference, formatCurrency, roundMoney } from "../utils/compare";
 import { uid } from "../utils/storage";
 
 const MAX_PRODUCTS = 4;
@@ -127,14 +127,11 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
     const evaluated = evaluateOptions(normalized, budget);
     const winner = bestOption(evaluated);
     const breakdowns = normalized.map((n) => calcPriceBreakdown(n));
-    const unitPrices = breakdowns.map((b, idx) => {
-      const qty = normalized[idx].quantity;
-      return {
-        listUnit: normalized[idx].price,
-        afterDiscountUnit: qty > 0 ? (b.subtotal - b.discountAmount) / qty : b.subtotal,
-        effectiveUnit: qty > 0 ? b.total / qty : b.total,
-      };
-    });
+    const unitPrices = breakdowns.map((b) => ({
+      listUnit: b.unitPrice,
+      afterDiscountUnit: b.afterDiscountUnit,
+      effectiveUnit: b.effectiveUnit,
+    }));
     const totals = breakdowns.map((b) => b.total);
     const minTotal = totals.length ? Math.min(...totals) : 0;
     const maxTotal = totals.length ? Math.max(...totals) : 0;
@@ -147,22 +144,18 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
       for (let j = i + 1; j < items.length; j += 1) {
         const nameI = items[i].name.trim() || `Product ${i + 1}`;
         const nameJ = items[j].name.trim() || `Product ${j + 1}`;
-        const tI = breakdowns[i].total;
-        const tJ = breakdowns[j].total;
-        const uI = unitPrices[i].effectiveUnit;
-        const uJ = unitPrices[j].effectiveUnit;
+        const totalDiff = calcPriceDifference(breakdowns[i].total, breakdowns[j].total);
+        const unitDiff = calcPriceDifference(unitPrices[i].effectiveUnit, unitPrices[j].effectiveUnit);
         let totalText = "Same total price";
         let cheaperTotalIdx = null;
-        if (Math.abs(tI - tJ) >= 0.005) {
-          cheaperTotalIdx = tI < tJ ? i : j;
-          const cheaperTotal = Math.min(tI, tJ);
-          const pct = cheaperTotal > 0 ? (Math.abs(tI - tJ) / cheaperTotal) * 100 : 0;
-          totalText = `${cheaperTotalIdx === i ? nameI : nameJ} is ${formatCurrency(Math.abs(tI - tJ))} (${pct.toFixed(1)}%) cheaper in total`;
+        if (!totalDiff.isEqual) {
+          cheaperTotalIdx = totalDiff.cheaper === "a" ? i : j;
+          totalText = `${cheaperTotalIdx === i ? nameI : nameJ} is ${formatCurrency(totalDiff.amountDiff)} (${totalDiff.percentDiff.toFixed(1)}%) cheaper in total`;
         }
         let unitText = "Same effective unit price";
-        if (Math.abs(uI - uJ) >= 0.005) {
-          const cheaperUnitIdx = uI < uJ ? i : j;
-          unitText = `${cheaperUnitIdx === i ? nameI : nameJ} is ${formatCurrency(Math.abs(uI - uJ))} cheaper per unit`;
+        if (!unitDiff.isEqual) {
+          const cheaperUnitIdx = unitDiff.cheaper === "a" ? i : j;
+          unitText = `${cheaperUnitIdx === i ? nameI : nameJ} is ${formatCurrency(unitDiff.amountDiff)} (${unitDiff.percentDiff.toFixed(1)}%) cheaper per unit`;
         }
         pairwise.push({ key: `${items[i].slotId}-${items[j].slotId}`, label: `${nameI} vs ${nameJ}`, totalText, unitText, cheaperTotalIdx });
       }
@@ -520,7 +513,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                     const total = comparison.breakdowns[idx].total;
                     const pct = comparison.maxTotal > 0 ? Math.max(8, (total / comparison.maxTotal) * 100) : 0;
                     const isLowest = Math.abs(total - comparison.minTotal) < 0.005;
-                    const diff = total - comparison.minTotal;
+                    const diff = calcPriceDifference(total, comparison.minTotal);
                     return (
                       <div key={it.slotId} className={`pcx-bar-item${isLowest ? " is-best" : ""}`}>
                         <div className="pcx-bar-meta">
@@ -531,7 +524,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                           </span>
                           <span className="pcx-bar-val">
                             <strong>{formatCurrency(total)}</strong>
-                            <small>{isLowest ? "Best price" : `+${formatCurrency(diff)}`}</small>
+                            <small>{isLowest ? "Best price" : `+${formatCurrency(roundMoney(diff.amountDiff))}`}</small>
                           </span>
                         </div>
                         <div className="pcx-bar-track" aria-hidden="true">
@@ -651,16 +644,15 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       <tr className="pc-diff-row">
                         <td className="pc-attr-col">Price Difference (vs lowest total)</td>
                         {comparison.breakdowns.map((b, idx) => {
-                          const diff = b.total - comparison.minTotal;
-                          const pct = comparison.minTotal > 0 ? (diff / comparison.minTotal) * 100 : 0;
+                          const d = calcPriceDifference(b.total, comparison.minTotal);
                           return (
-                            <td key={items[idx].slotId} className={diff < 0.005 ? "cell-diff-low" : "cell-diff-higher"}>
-                              {diff < 0.005 ? (
+                            <td key={items[idx].slotId} className={d.isEqual ? "cell-diff-low" : "cell-diff-higher"}>
+                              {d.isEqual ? (
                                 <span className="diff-zero">— (Cheapest total)</span>
                               ) : (
                                 <>
-                                  <strong>+{formatCurrency(diff)}</strong>
-                                  <small className="cell-sub">+{pct.toFixed(1)}% more</small>
+                                  <strong>+{formatCurrency(d.amountDiff)}</strong>
+                                  <small className="cell-sub">+{d.percentDiff.toFixed(1)}% more</small>
                                 </>
                               )}
                             </td>
@@ -670,16 +662,15 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       <tr className="pc-diff-row">
                         <td className="pc-attr-col">Unit Price Difference (vs best unit)</td>
                         {comparison.unitPrices.map((u, idx) => {
-                          const diffU = u.effectiveUnit - comparison.minEffectiveUnit;
-                          const pctU = comparison.minEffectiveUnit > 0 ? (diffU / comparison.minEffectiveUnit) * 100 : 0;
+                          const dU = calcPriceDifference(u.effectiveUnit, comparison.minEffectiveUnit);
                           return (
-                            <td key={items[idx].slotId} className={diffU < 0.005 ? "cell-diff-low" : "cell-diff-higher"}>
-                              {diffU < 0.005 ? (
+                            <td key={items[idx].slotId} className={dU.isEqual ? "cell-diff-low" : "cell-diff-higher"}>
+                              {dU.isEqual ? (
                                 <span className="diff-zero">— (Best per unit)</span>
                               ) : (
                                 <>
-                                  <strong>+{formatCurrency(diffU)}</strong>
-                                  <small className="cell-sub">/unit (+{pctU.toFixed(1)}%)</small>
+                                  <strong>+{formatCurrency(dU.amountDiff)}</strong>
+                                  <small className="cell-sub">/unit (+{dU.percentDiff.toFixed(1)}%)</small>
                                 </>
                               )}
                             </td>
