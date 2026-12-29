@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [37ccc84] - 2026-12-29 22:42:56 IST
+
+- **Progression**: `625496e` --> `6b212fd` --> `37ccc84`
+- **Old Commit Hash**: `625496e` (changelog commit: `6b212fd`)
+- **New Commit Hash**: `37ccc84`
+- **Timestamp (IST)**: `2026-12-29 22:42:56 IST`
+- **Commit Message**: `feat(profile): add user info, preferences, backup/restore, and data management`
+
+### Progression Summary
+Upgraded ProfilePage.jsx with full user information fields (display name, contact email, phone, city/state), richer preferences (English-only indicator, default budget in ₹, default GST slab chips, list density, warranty reminders, delete confirmation toggle, and Reset defaults).
+Added a comprehensive Saved Data Management card with a live localStorage usage bar, one-click Download JSON Backup, Export Purchases CSV, Import JSON Backup (with validation), and two-step inline confirmation for clearing individual buckets (records, wishlist, complaint draft, quiz best score) or resetting all local data.
+Wired `onReplaceRecords`, `onReplaceWishlist`, and `onNotify` in App.jsx so backup imports and clears sync immediately across Dashboard, Analytics, History, and Wishlist; expanded the Activity Snapshot with Savings Found and Quiz Best Score plus a Complaint Draft Generator shortcut.
+Appended scoped `.pfs-*` styles to index.css; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 749ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active VS Code session.
+After the earlier quiz commit (625496e / 6b212fd), it records typing: "Create a profile and settings page with user information,preference and saved data management options." followed by "commit it".
+A trailing partial draft line for an upcoming localStorage / PDF export prompt appears after commit_it and was not included in this commit.
+Only ProfilePage.jsx, App.jsx, and index.css were staged and committed cleanly; the three unrelated BOM-only diffs were left unstaged.
+
+---
+
 ## [625496e] - 2026-12-29 22:41:10 IST
 
 - **Progression**: `65b390d` --> `edeeb38` --> `625496e`
