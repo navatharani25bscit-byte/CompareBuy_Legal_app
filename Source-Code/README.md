@@ -12,6 +12,10 @@ CompareBuy
 
 **Solution:** This solution offers clear educational content that helps users understand the issue and possible lawful next steps.
 
+## Application and Outcome/Use
+
+> Users can enter relavent details for consumer purchase comparison record,examine calculated or side-by-side results, and make a better informed choice
+
 ## Run
 
 ```powershell

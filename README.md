@@ -8,6 +8,12 @@
 
 **Solution:** This solution offers clear educational content that helps users understand the issue and possible lawful next steps.
 
+## Application and Outcome/Use
+
+> Users can enter relavent details for consumer purchase comparison record,examine calculated or side-by-side results, and make a better informed choice
+
+This is supported by the comparison form (`PurchaseForm` / `ComparisonTool`), calculated cost breakdowns and value scores (`src/utils/compare.js`), saved records (`src/utils/storage.js`), and side-by-side comparison pages.
+
 ## How the app addresses it
 
 - **Purchase comparison records:** Users record purchase details and compare costs/terms side by side; records are saved locally in the browser (`localStorage`).
