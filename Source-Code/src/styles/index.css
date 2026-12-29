@@ -6187,3 +6187,154 @@ body .app .cd-page {
   gap: 4px;
   white-space: nowrap;
 }
+
+
+/* ============================================================
+   Enhanced Product Comparison Visuals & Helpers (.pcx-*)
+   ============================================================ */
+.pcx-item-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pcx-clone-btn {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--teal-dark);
+  background: var(--teal-pale);
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.pcx-clone-btn:hover { background: #cde8e2; }
+
+.pcx-gst-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px;
+}
+.pcx-gst-chip {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #f1f6f9;
+  border: 1px solid #d9e4eb;
+  color: #3c5061;
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pcx-gst-chip:hover { background: var(--teal-pale); color: var(--teal-dark); }
+.pcx-gst-chip.is-active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+
+.pcx-live-preview {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f3f8fa;
+  border: 1px solid #dfe9ee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pcx-live-preview div { display: flex; flex-direction: column; }
+.pcx-live-preview div:last-child { align-items: flex-end; }
+.pcx-live-preview span { font-size: 0.69rem; color: var(--ink-muted); font-weight: 600; }
+.pcx-live-preview strong { font-size: 0.92rem; color: var(--navy-900); }
+.pcx-live-preview div:first-child strong { color: var(--teal-dark); }
+
+.pcx-visual-card {
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.pcx-visual-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pcx-visual-head h3 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--navy-900);
+  margin: 0 0 3px;
+}
+.pcx-visual-head p { margin: 0; font-size: 0.82rem; color: var(--ink-muted); }
+
+.pcx-diff-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f3f7f9;
+  border: 1px solid #dce6ec;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  cursor: pointer;
+}
+.pcx-diff-toggle input { accent-color: var(--teal); width: 15px; height: 15px; margin: 0; }
+
+.pcx-bars { display: flex; flex-direction: column; gap: 12px; }
+.pcx-bar-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7fafb;
+  border: 1px solid #e1ebf0;
+}
+.pcx-bar-item.is-best {
+  background: #f1fbf7;
+  border-color: #9fd6cc;
+}
+.pcx-bar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pcx-bar-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.pcx-bar-name strong { font-size: 0.88rem; color: var(--navy-900); }
+.pcx-bar-name small { font-size: 0.75rem; color: var(--ink-muted); }
+.pcx-bar-val {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pcx-bar-val strong { font-size: 0.94rem; color: var(--navy-900); }
+.pcx-bar-val small { font-size: 0.74rem; font-weight: 700; color: var(--orange-dark); }
+.pcx-bar-item.is-best .pcx-bar-val small { color: var(--teal-dark); }
+.pcx-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #e5edf1;
+  overflow: hidden;
+}
+.pcx-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #98b0c0, #c0d0dc);
+  transition: width 360ms cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+.pcx-bar-item.is-best .pcx-bar-fill {
+  background: linear-gradient(90deg, #176d61, #2db7a1);
+}
+
+.pcx-diff-only .pcx-row-same { opacity: 0.42; }
+.pcx-diff-only .pcx-row-diff td { background: rgba(246, 207, 126, 0.14); }
+.pcx-diff-only .pcx-row-diff .pc-attr-col { color: var(--navy-950); font-weight: 700; }

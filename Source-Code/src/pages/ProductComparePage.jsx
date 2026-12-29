@@ -4,6 +4,7 @@ import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency } from 
 import { uid } from "../utils/storage";
 
 const MAX_PRODUCTS = 4;
+const GST_SLABS = ["0", "5", "12", "18", "28"];
 
 function blankItem() {
   return {
@@ -90,6 +91,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
   const [budget, setBudget] = useState("");
   const [notice, setNotice] = useState("");
   const [attemptedCompare, setAttemptedCompare] = useState(false);
+  const [showDiffOnly, setShowDiffOnly] = useState(false);
 
   const selectionValid = items.length >= 2;
   const itemIssues = useMemo(() => items.map((it) => {
@@ -204,6 +206,21 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
     }
   }
 
+  function duplicateItem(item) {
+    if (items.length >= MAX_PRODUCTS) {
+      setNotice(`Maximum ${MAX_PRODUCTS} products per comparison.`);
+      return;
+    }
+    const altSellers = ["Flipkart", "Amazon.in", "Croma", "Reliance Digital", "Vijay Sales"];
+    const currentSeller = String(item.seller || "").trim().toLowerCase();
+    const nextSeller = altSellers.find((s) => s.toLowerCase() !== currentSeller) || item.seller;
+    setItems((prev) => [
+      ...prev,
+      { ...item, slotId: uid(), seller: nextSeller },
+    ]);
+    setNotice(`Duplicated "${item.name || "product"}" — adjust shop or price to compare.`);
+  }
+
   function addCustomItem() {
     if (items.length >= MAX_PRODUCTS) {
       setNotice(`Maximum ${MAX_PRODUCTS} products per comparison.`);
@@ -243,11 +260,14 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
     const record = {
       id: uid(),
       product: name,
+      brand: items[0]?.brand?.trim() || "",
+      shop: comparison.winner?.seller || items[0]?.seller?.trim() || "",
       budget: budget || "",
       category: items[0]?.category || "Electronics",
       options: comparison.evaluated.map((ev, idx) => ({
         id: uid(),
         seller: `${ev.seller} (${items[idx].name.trim().slice(0, 28)})`,
+        brand: items[idx].brand?.trim() || "",
         price: ev.price,
         quantity: ev.quantity,
         shipping: Number(items[idx].shipping) || 0,
@@ -332,11 +352,25 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
           <div className="pc-selected-grid">
             {items.map((it, idx) => {
               const issues = itemIssues[idx] || {};
+              const bd = comparison.breakdowns[idx];
+              const up = comparison.unitPrices[idx];
               return (
                 <div className={`card pc-item-card ${attemptedCompare && (issues.nameMissing || issues.priceInvalid || issues.qtyInvalid) ? "invalid" : ""}`} key={it.slotId}>
                   <div className="pc-item-head">
                     <span className={`pc-slot-badge s${idx}`}>Product {idx + 1}</span>
-                    <button type="button" className="link-danger" onClick={() => removeItem(it.slotId)} aria-label={`Remove ${it.name || `Product ${idx + 1}`}`}>Remove</button>
+                    <div className="pcx-item-head-actions">
+                      {items.length < MAX_PRODUCTS && (
+                        <button
+                          type="button"
+                          className="pcx-clone-btn"
+                          onClick={() => duplicateItem(it)}
+                          title="Duplicate to compare at another shop or price"
+                        >
+                          Duplicate
+                        </button>
+                      )}
+                      <button type="button" className="link-danger" onClick={() => removeItem(it.slotId)} aria-label={`Remove ${it.name || `Product ${idx + 1}`}`}>Remove</button>
+                    </div>
                   </div>
 
                   <div className="pc-item-fields">
@@ -389,8 +423,20 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       <input type="number" min="0" step="0.01" value={it.shipping} onChange={(e) => updateItem(it.slotId, "shipping", e.target.value)} />
                     </label>
                     <label className="pc-mini-field">
-                      <span>Tax (%)</span>
+                      <span>GST / Tax (%)</span>
                       <input type="number" min="0" max="100" step="0.1" value={it.taxRate} onChange={(e) => updateItem(it.slotId, "taxRate", e.target.value)} />
+                      <div className="pcx-gst-chips" aria-label={`Quick GST slabs for product ${idx + 1}`}>
+                        {GST_SLABS.map((slab) => (
+                          <button
+                            key={slab}
+                            type="button"
+                            className={`pcx-gst-chip${String(it.taxRate) === slab ? " is-active" : ""}`}
+                            onClick={() => updateItem(it.slotId, "taxRate", slab)}
+                          >
+                            {slab}%
+                          </button>
+                        ))}
+                      </div>
                     </label>
                     <label className="pc-mini-field">
                       <span>Warranty (mo)</span>
@@ -400,6 +446,17 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       <span>Return (days)</span>
                       <input type="number" min="0" step="1" value={it.returnDays} onChange={(e) => updateItem(it.slotId, "returnDays", e.target.value)} />
                     </label>
+                  </div>
+
+                  <div className="pcx-live-preview" aria-live="polite">
+                    <div>
+                      <span>Final total</span>
+                      <strong>{formatCurrency(bd?.total || 0)}</strong>
+                    </div>
+                    <div>
+                      <span>Per unit</span>
+                      <strong>{formatCurrency(up?.effectiveUnit || 0)}</strong>
+                    </div>
                   </div>
                 </div>
               );
@@ -443,9 +500,52 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                 <button type="button" className="btn btn-primary" onClick={handleSaveComparison}>Save this comparison</button>
               </div>
 
+              <div className="card pcx-visual-card">
+                <div className="pcx-visual-head">
+                  <div>
+                    <h3>Visual price comparison</h3>
+                    <p>Side-by-side total cost bars in ₹ across brand, shop, and quantity.</p>
+                  </div>
+                  <label className="pcx-diff-toggle">
+                    <input
+                      type="checkbox"
+                      checked={showDiffOnly}
+                      onChange={(e) => setShowDiffOnly(e.target.checked)}
+                    />
+                    <span>Highlight differences only</span>
+                  </label>
+                </div>
+                <div className="pcx-bars">
+                  {items.map((it, idx) => {
+                    const total = comparison.breakdowns[idx].total;
+                    const pct = comparison.maxTotal > 0 ? Math.max(8, (total / comparison.maxTotal) * 100) : 0;
+                    const isLowest = Math.abs(total - comparison.minTotal) < 0.005;
+                    const diff = total - comparison.minTotal;
+                    return (
+                      <div key={it.slotId} className={`pcx-bar-item${isLowest ? " is-best" : ""}`}>
+                        <div className="pcx-bar-meta">
+                          <span className="pcx-bar-name">
+                            <span className={`pc-slot-badge s${idx}`}>#{idx + 1}</span>
+                            <strong>{it.name}</strong>
+                            <small>{[it.brand, it.seller, `${Math.max(1, parseInt(it.quantity, 10) || 1)} unit${(parseInt(it.quantity, 10) || 1) === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}</small>
+                          </span>
+                          <span className="pcx-bar-val">
+                            <strong>{formatCurrency(total)}</strong>
+                            <small>{isLowest ? "Best price" : `+${formatCurrency(diff)}`}</small>
+                          </span>
+                        </div>
+                        <div className="pcx-bar-track" aria-hidden="true">
+                          <span className="pcx-bar-fill" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="card pc-table-card">
                 <div className="pc-table-scroll">
-                  <table className="pc-compare-table">
+                  <table className={`pc-compare-table${showDiffOnly ? " pcx-diff-only" : ""}`}>
                     <thead>
                       <tr>
                         <th className="pc-attr-col">Attribute</th>
@@ -461,15 +561,19 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
+                      <tr className={new Set(items.map((it) => (it.brand || "").trim().toLowerCase())).size <= 1 ? "pcx-row-same" : "pcx-row-diff"}>
+                        <td className="pc-attr-col">Brand</td>
+                        {items.map((it) => <td key={it.slotId}>{it.brand || "—"}</td>)}
+                      </tr>
+                      <tr className={new Set(items.map((it) => (it.seller || "").trim().toLowerCase())).size <= 1 ? "pcx-row-same" : "pcx-row-diff"}>
                         <td className="pc-attr-col">Shop / Seller</td>
                         {items.map((it) => <td key={it.slotId}>{it.seller || "—"}</td>)}
                       </tr>
-                      <tr>
+                      <tr className={new Set(items.map((it) => it.category)).size <= 1 ? "pcx-row-same" : "pcx-row-diff"}>
                         <td className="pc-attr-col">Category</td>
                         {items.map((it) => <td key={it.slotId}><span className="hpt-cat">{it.category}</span></td>)}
                       </tr>
-                      <tr>
+                      <tr className={new Set(items.map((it) => Math.max(1, parseInt(it.quantity, 10) || 1))).size <= 1 ? "pcx-row-same" : "pcx-row-diff"}>
                         <td className="pc-attr-col">Quantity</td>
                         {items.map((it) => {
                           const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
@@ -509,11 +613,11 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                         ))}
                       </tr>
                       <tr>
-                        <td className="pc-attr-col">Tax</td>
+                        <td className="pc-attr-col">GST / Tax</td>
                         {items.map((it, idx) => (
                           <td key={it.slotId}>
                             {formatCurrency(comparison.breakdowns[idx].taxAmount)}
-                            <small className="cell-sub">{it.taxRate || 0}% tax</small>
+                            <small className="cell-sub">{it.taxRate || 0}% GST</small>
                           </td>
                         ))}
                       </tr>
