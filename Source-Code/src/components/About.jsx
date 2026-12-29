@@ -12,16 +12,16 @@
 
         <div className="about-grid">
           <article className="card about-card">
-            <h3>Our purpose</h3>
-            <p>Buying decisions can be confusing when prices, fees, and policies are scattered. CompareBuy brings the details into one clear record so you can choose with confidence.</p>
+            <h3>The problem</h3>
+            <p>Lack of accessible awareness about consumer purchase comparison records may lead to confusion or poor decisions — especially when prices, fees, and policies are scattered.</p>
           </article>
           <article className="card about-card">
-            <h3>What we value</h3>
-            <p>Clarity, fairness, and practical awareness. We focus on honest comparisons and plain-language guidance that respects your time and your rights as a consumer.</p>
+            <h3>Our solution</h3>
+            <p>This solution offers clear educational content that helps users understand the issue and possible lawful next steps, in Simple English and सरल हिन्दी.</p>
           </article>
           <article className="card about-card">
             <h3>How it helps</h3>
-            <p>From side-by-side totals to saved records and a purchase checklist, CompareBuy supports better-informed choices without pressure or hidden agendas.</p>
+            <p>From side-by-side totals and saved comparison records to rights guidance and complaint draft templates, CompareBuy supports better-informed, lawful choices.</p>
           </article>
         </div>
       </div>
