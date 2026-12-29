@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [988888c] - 2026-12-29 22:09:11 IST
+
+- **Progression**: `fe02d46` --> `90953b7` --> `988888c`
+- **Old Commit Hash**: `fe02d46` (changelog commit: `90953b7`)
+- **New Commit Hash**: `988888c`
+- **Timestamp (IST)**: `2026-12-29 22:09:11 IST`
+- **Commit Message**: `feat(records): add stats-impact delete confirmation, undo, and dashboard edit/delete actions`
+
+### Progression Summary
+Upgraded ConfirmDialog.jsx with an optional details impact preview box and helper note so users see the record name, store, amount in ₹, and exact before/after record count and total spending before confirming a deletion.
+Updated App.jsx to calculate deleteImpactDetails live, check saveRecords return values on delete and undo, add a one-click Undo delete toast action (5.5s window), sync selectedRecord when editing the active record, and clearly confirm that Dashboard, Analytics, and History stats update automatically.
+Wired onEdit and onDelete from HomePage.jsx into Dashboard.jsx so users can edit or delete recent purchases directly from the dashboard table and immediately see all KPIs and charts recalculate.
+Appended scoped .cdx-* styles to index.css; verified npm run lint (0 warnings, 0 errors) and npm run build (passed in 607ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the session started at 22:01:29.
+After the earlier purchase-history commit (fe02d46 / 90953b7), it records typing: "Allow users to edit and delete purchase records with confirmation and automatically update related statistics." followed by "Commit it".
+All five modified files (App.jsx, ConfirmDialog.jsx, Dashboard.jsx, HomePage.jsx, and index.css) were staged and committed cleanly.
+
+---
+
 ## [fe02d46] - 2026-12-29 22:06:50 IST
 
 - **Progression**: `a044e07` --> `3954617` --> `fe02d46`
