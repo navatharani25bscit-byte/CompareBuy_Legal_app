@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [87ada22] - 2026-12-29 22:28:32 IST
+
+- **Progression**: `a21b3c7` --> `d44534f` --> `87ada22`
+- **Old Commit Hash**: `a21b3c7` (changelog commit: `d44534f`)
+- **New Commit Hash**: `87ada22`
+- **Timestamp (IST)**: `2026-12-29 22:28:32 IST`
+- **Commit Message**: `feat(wishlist): connect wishlist products directly to side-by-side comparison`
+
+### Progression Summary
+Connected WishlistPage.jsx directly to ProductComparePage.jsx via App.jsx by passing wishlist state, batch comparison support (`wishlistBatch` seed up to 4 items), and an Open Wishlist link while keeping the existing single-item Compare Price flow unchanged.
+Added a Compare saved products toolbar with card checkboxes, Select/Clear actions, max-4 guard, and Compare Selected / Compare Wishlist buttons on WishlistPage.jsx.
+Added a Saved Wishlist `<optgroup>` in the comparator dropdown and a quick-compare chip strip with live ₹ totals, in-comparison badges, and one-click Load wishlist (up to 4) on ProductComparePage.jsx, plus a dedicated `fromWishlistItem` mapper preserving seller, price, discount, GST, warranty, and return terms.
+Appended scoped `.wlx-*` and `.pcw-*` styles to index.css; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 641ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the session started at 22:01:29 and switches into Antigravity Settings in VS Code at 22:25:33.
+It records the handoff instruction to continue building with existing features unchanged and push commits to CompareBuy_Legal_app.git, followed by typing: "Connect wishlist products to the comparison page so users can compare saved products directly." and "commit it".
+A trailing partial draft line for an upcoming analytics prompt appears after commit_it and was not part of this commit.
+Only the four modified files (App.jsx, WishlistPage.jsx, ProductComparePage.jsx, and index.css) were staged and committed cleanly; the three unrelated BOM-only diffs were left unstaged.
+
+---
+
 ## [a21b3c7] - 2026-12-29 22:17:40 IST
 
 - **Progression**: `89857e9` --> `abcbed8` --> `a21b3c7`
