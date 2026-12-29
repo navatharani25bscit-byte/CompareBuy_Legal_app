@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [43e8c6c] - 2026-12-29 19:43:30 IST
+
+- **Progression**: `d4c0ea0` --> `43e8c6c`
+- **Old Commit Hash**: `d4c0ea0`
+- **New Commit Hash**: `43e8c6c`
+- **Timestamp (IST)**: `2026-12-29 19:43:30 IST`
+- **Commit Message**: `fix: clean README conflict markers and repair commit command paths`
+
+### Progression Summary
+Cleaned README.md by removing the committed merge-conflict markers and keeping the single # CompareBuy_app heading.
+Added .opencode/commands/commit.md defining a /commit command wired to the project commit workflow.
+Fixed the skill path inside commit.md to setup/.agents/skills/commit-progression-changelog-builder/SKILL.md and corrected the "already-staged" typo.
+No application source files in Source-Code/ were changed in this commit.
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__19-32-33.log (727 bytes) covers this session in VS Code on Common-Template-main.
+It records typing "Domain: CompareBuy" in OpenCode, then running git status, git add ., git remote set-url origin for CompareBuy-Legal-app.git, and git push -u origin main.
+It also captures the chat request to commit all commits to http://github.com/navatharani25bscit-byte/CompareBuy_Legal_app.git, matching the staged README.md cleanup and new commit.md being committed here.
+
+---
+
 ## [39d7343] - 2026-12-29 15:33:43 IST
 
 - **Progression**: `None (Initial Commit)` --> `39d7343`
