@@ -8001,3 +8001,163 @@ body .app .cd-page {
   .lam-grid { grid-template-columns: 1fr; }
   .lam-compare-card { padding: 16px; }
 }
+
+/* =========================================================
+   Common Consumer Issues & Lawful Next Steps
+   ========================================================= */
+.lai-section {
+  scroll-margin-top: calc(var(--cb-header-h, 112px) + 18px);
+}
+.lai-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.lai-filter-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #d2dfe7;
+  background: #f5f9fb;
+  color: var(--navy-900);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.lai-filter-pill:hover {
+  border-color: var(--teal);
+  background: #eaf7f4;
+}
+.lai-filter-pill.is-active {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+  color: #ffffff;
+}
+
+.lai-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.lai-card {
+  padding: 22px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 5px solid var(--lai-accent, #c25926);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.lai-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(15, 34, 52, 0.08);
+}
+.lai-t0 { --lai-accent: #c25926; --lai-soft: #fff1e8; }
+.lai-t1 { --lai-accent: #b43c3c; --lai-soft: #fdeeee; }
+.lai-t2 { --lai-accent: #b9741a; --lai-soft: #fff6e5; }
+.lai-t3 { --lai-accent: #1f4f73; --lai-soft: #eaf2f8; }
+.lai-t4 { --lai-accent: #43488a; --lai-soft: #eff0fc; }
+
+.lai-head-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lai-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--lai-soft);
+  color: var(--lai-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.lai-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lai-soft);
+  color: var(--lai-accent);
+  font-size: 0.67rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.lai-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.25;
+  color: var(--navy-900);
+  margin: 0;
+}
+.lai-simple {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+.lai-example {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--lai-soft);
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--navy-900);
+}
+.lai-example strong {
+  color: var(--lai-accent);
+}
+.lai-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lai-evidence strong,
+.lai-steps strong {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--navy-900);
+}
+.lai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lai-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f2f7f9;
+  border: 1px solid #d5e2ea;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--teal-dark);
+}
+.lai-steps {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #f7fafc;
+  border: 1px solid #e0eaf0;
+}
+.lai-steps ol {
+  margin: 7px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--navy-900);
+}
+.lai-card-foot {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .lai-grid { grid-template-columns: 1fr; }
+}

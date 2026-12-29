@@ -230,10 +230,42 @@ const MECH_ICONS = {
   ),
 };
 
+const ISSUE_ICONS = {
+  tag: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4a1 1 0 0 1 1-1h9l7.6 7.6a2 2 0 0 1 0 2.8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" />
+    </svg>
+  ),
+  alert: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M12 9v4m0 4h.01M10.3 4.5l-7.4 12.8A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.7l-7.4-12.8a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  megaphone: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M3 11v2a2 2 0 0 0 2 2h2l5 4v-5l7 2V8l-7 2V5L7 9H5a2 2 0 0 0-2 2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M7 15v4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  ),
+  receipt: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  scale: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M12 3v18M8 21h8M4 8h16M5.5 8 3 14h5L5.5 8ZM18.5 8 16 14h5l-2.5-6Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+};
+
 export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate }) {
   const [lang, setLang] = useState("en");
   const [expandedRight, setExpandedRight] = useState(null);
   const [checkedDuties, setCheckedDuties] = useState({});
+  const [issueFilter, setIssueFilter] = useState("all");
   const [openFaq, setOpenFaq] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState({});
 
@@ -312,6 +344,9 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
             </button>
             <button type="button" onClick={() => scrollToBlock("la-resp")}>
               {lang === "en" ? "Responsibilities" : "कर्तव्य"}
+            </button>
+            <button type="button" onClick={() => scrollToBlock("la-issues")}>
+              {lang === "en" ? "Common Issues" : "आम समस्याएँ"}
             </button>
             <button type="button" onClick={() => scrollToBlock("la-steps")}>
               {lang === "en" ? "How to Complain" : "शिकायत कैसे करें"}
@@ -513,6 +548,88 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
             })}
           </div>
         </section>
+
+        {Array.isArray(t.issues) && t.issues.length > 0 && (
+          <section id="la-issues" className="ir-edu-block lai-section" aria-labelledby="la-issues-heading">
+            <div className="ir-block-head">
+              <p className="eyebrow">{t.issuesEyebrow}</p>
+              <h3 id="la-issues-heading">{t.issuesTitle}</h3>
+              <p>{t.issuesLead}</p>
+            </div>
+
+            <div className="lai-filter-row" role="group" aria-label="Filter consumer issues">
+              <button
+                type="button"
+                className={`lai-filter-pill${issueFilter === "all" ? " is-active" : ""}`}
+                aria-pressed={issueFilter === "all"}
+                onClick={() => setIssueFilter("all")}
+              >
+                {t.issuesAllLabel}
+              </button>
+              {t.issues.map((iss) => (
+                <button
+                  key={iss.id}
+                  type="button"
+                  className={`lai-filter-pill${issueFilter === iss.id ? " is-active" : ""}`}
+                  aria-pressed={issueFilter === iss.id}
+                  onClick={() => setIssueFilter(iss.id)}
+                >
+                  {iss.shortLabel}
+                </button>
+              ))}
+            </div>
+
+            <div className="lai-grid">
+              {t.issues
+                .filter((iss) => issueFilter === "all" || iss.id === issueFilter)
+                .map((iss, idx) => (
+                  <article className={`card lai-card lai-t${idx % 5}`} key={iss.id}>
+                    <div className="lai-card-head">
+                      <div className="lai-head-left">
+                        <span className="lai-icon">{ISSUE_ICONS[iss.icon] || ISSUE_ICONS.alert}</span>
+                        <div>
+                          <span className="lai-tag">{iss.tag}</span>
+                          <h4>{iss.title}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="lai-simple">{iss.simple}</p>
+
+                    <div className="lai-example">
+                      <strong>{t.issuesExampleLabel}</strong> {iss.example}
+                    </div>
+
+                    <div className="lai-evidence">
+                      <strong>{t.issuesEvidenceLabel}</strong>
+                      <div className="lai-chips">
+                        {iss.evidence.map((ev) => (
+                          <span className="lai-chip" key={ev}>✓ {ev}</span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="lai-steps">
+                      <strong>{t.issuesStepsLabel}</strong>
+                      <ol>
+                        {iss.nextSteps.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ol>
+                    </div>
+
+                    {onOpenComplaint && (
+                      <div className="lai-card-foot">
+                        <button type="button" className="btn btn-outline-teal btn-small" onClick={onOpenComplaint}>
+                          {t.issuesDraftBtn}
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+            </div>
+          </section>
+        )}
 
         <section id="la-quiz" className="card ir-quiz-card">
           <div className="ir-quiz-head">
