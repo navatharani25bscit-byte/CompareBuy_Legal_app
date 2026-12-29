@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b05c79d] - 2026-12-30 01:28:04 IST
+
+- **Progression**: `9f76aac` --> `eb997f7` --> `b05c79d`
+- **Old Commit Hash**: `eb997f7` (latest changelog commit: `9f76aac`)
+- **New Commit Hash**: `b05c79d`
+- **Timestamp (IST)**: `2026-12-30 01:28:04 IST`
+- **Commit Message**: `docs(readme): add app overview and 25 prompts`
+
+### Progression Summary
+Rewrote root README.md with the CompareBuy shopping-bag SVG logo, app name (CompareBuy – Legal Awareness) and Capacitor App ID com.comparebuy.app.
+Documented six core features, technical stack and uses, Web and Android platforms, target end users, application purpose (problem, solution and outcome statements) and a full disclaimer.
+Added the 25 development prompts reconstructed from session keylogger logs and CHANGELOG Keylogger Reports, including the Capacitor Android packaging step and clickable GitHub repository links.
+Retained the Web and Capacitor run/build commands in README.md; no application source code was changed, and this entry also links across eb997f7 which had no prior changelog entry.
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-30__01-00-00.log (continuing 2026-12-30__00-00-02.log) records the README request: "The readme file should me unique with app logo,app name,app id , six features,technical uses,platform,end users,application purpose,25 prompts that given to create this app,disclaimer and github repository. This should be entered in README.md file on the given github repository".
+It also records App Name "CompareBuy" and "Consumer Purchase Comparison and Legal Awareness Application", matching the README title and App Overview table.
+Earlier logs in the same folder supply the verbatim 25 prompts (including the "five prompt" and "before 15 prompts" milestones and the "Add CompareBuy Android app using Capacitor" instruction in 2026-12-30__00-00-02.log for eb997f7).
+README.md was the only file staged for the primary commit with the user-approved message "docs(readme): add app overview and 25 prompts", followed by this separate CHANGELOG.md commit.
+
+---
+
 ## [fce48b3] - 2026-12-29 22:45:07 IST
 
 - **Progression**: `37ccc84` --> `815f0ff` --> `fce48b3`
