@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bc36722] - 2026-12-29 22:34:16 IST
+
+- **Progression**: `d380ac4` --> `e3d36f5` --> `bc36722`
+- **Old Commit Hash**: `d380ac4` (changelog commit: `e3d36f5`)
+- **New Commit Hash**: `bc36722`
+- **Timestamp (IST)**: `2026-12-29 22:34:16 IST`
+- **Commit Message**: `feat(legal): add CPA 2019 comparison, protection mechanisms, and duty checklist`
+
+### Progression Summary
+Expanded Source-Code/src/utils/indiaRights.js (both Simple English and सरल हिन्दी) with a 6-row Consumer Protection Act 1986 vs 2019 key-upgrades comparison and 6 important consumer protection mechanisms (CCPA, 3-Tier Commissions, National Consumer Helpline 1915, e-Daakhil Portal, Consumer Mediation Cells, and Product Liability & Quality Standards).
+Updated LegalAwarenessPage.jsx with quick-jump links for Mechanisms and Responsibilities, rendered the CPA 1986 vs 2019 comparison table inside the CPA 2019 section, and added a dedicated themed icon-card grid for the 6 consumer protection mechanisms showing how each helps and how to access it.
+Upgraded the Consumer Responsibilities cards with `DUTY 01`–`06` labels and interactive habit checkboxes with a live progress counter (`X / 6 habits checked`).
+Appended scoped `.lam-*` styles to index.css; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 636ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active VS Code session.
+After the earlier Legal Awareness commit (d380ac4 / e3d36f5), it records typing: "Explain the Consumer Protection Act 2019, consumer responsibilities and important consumer protection mechanisms." followed by "commit it".
+A trailing partial draft line for an upcoming overcharging/defective products/misleading ads prompt appears after commit_it and was not included in this commit.
+Only indiaRights.js, LegalAwarenessPage.jsx, and index.css were staged and committed cleanly; the three unrelated BOM-only diffs were left unstaged.
+
+---
+
 ## [d380ac4] - 2026-12-29 22:32:43 IST
 
 - **Progression**: `ba485e1` --> `b21f6eb` --> `d380ac4`
