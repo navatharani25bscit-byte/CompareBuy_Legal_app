@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [89857e9] - 2026-12-29 22:15:29 IST
+
+- **Progression**: `96fac2d` --> `577945b` --> `89857e9`
+- **Old Commit Hash**: `96fac2d` (changelog commit: `577945b`)
+- **New Commit Hash**: `89857e9`
+- **Timestamp (IST)**: `2026-12-29 22:15:29 IST`
+- **Commit Message**: `feat(compare): add result cards with lower unit price and better value highlights`
+
+### Progression Summary
+Added an attractive Comparison Result Cards grid alongside the side-by-side table in ProductComparePage.jsx, with a Cards & Table / Cards Only / Table Only switcher and a clear color legend.
+Highlighted both Lower Comparable Unit Price (teal badge, hero per-unit price box, and exact +₹/+% difference) and Better Value (gold badge, value score gauge bar, and warranty/return terms) across the spotlight banner, result cards, and table column/cell highlights.
+Computed maxValueScore, bestUnitIdx, and bestValueIdx with tie-safe comparisons so a product winning both metrics displays dual badges and a budget status indicator when a budget is set.
+Appended scoped .pcr-* styles to index.css; verified npm run lint (0 warnings, 0 errors) and npm run build (passed in 617ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the session started at 22:01:29.
+After the earlier calculation-accuracy commit (96fac2d / 577945b), it records typing: "Display comparison results using attractive cards and tables.Highlight the lower comparable unit price and better value." followed by "Commit it".
+Only ProductComparePage.jsx and index.css were staged and committed cleanly.
+
+---
+
 ## [96fac2d] - 2026-12-29 22:13:35 IST
 
 - **Progression**: `84f937f` --> `26353ca` --> `96fac2d`
