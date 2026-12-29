@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [65b390d] - 2026-12-29 22:39:09 IST
+
+- **Progression**: `8fe0d32` --> `1ba625b` --> `65b390d`
+- **Old Commit Hash**: `8fe0d32` (changelog commit: `1ba625b`)
+- **New Commit Hash**: `65b390d`
+- **Timestamp (IST)**: `2026-12-29 22:39:09 IST`
+- **Commit Message**: `feat(complaint): add unfair trade category, extra purchase fields, and official NCH resources`
+
+### Progression Summary
+Added the fifth complaint category — Unfair Trade Practice (`Section 2(47)` & `Section 2(46)`) — to complaintDrafts.js and ComplaintDraftPage.jsx alongside Overcharging, Defective Products, Incorrect Billing, and Misleading Advertisement.
+Added Brand, Quantity, Payment Method, Seller Ticket / NCH Docket ID, and Unfair Practice Details fields to the generator, woven automatically into the generated Seller Letter, Legal Notice, and Consumer Commission drafts as well as saved-record auto-fill (`recordToDraftPatch`).
+Added an Official National Consumer Helpline & Filing Channels panel with real government resources: toll-free `1915` (plus alt `1800-11-4000` / SMS `8800001915`), NCH portal (`consumerhelpline.gov.in`), e-Daakhil (`edaakhil.nic.in`), and Department of Consumer Affairs (`consumeraffairs.nic.in`) with one-click Copy buttons and a filing-proof checklist.
+Appended scoped `.cdn-*` styles to index.css; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 718ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active VS Code session.
+After the earlier consumer-issues commit (8fe0d32 / 1ba625b), it records the note "language should be only english", then typing: "Create a complain draft generator with product,shop,purchase and issue details. Include official National Consumer Helpline resources." followed by "Commit it".
+A trailing partial draft line for an upcoming consumer rights quiz prompt appears after Commit it and was not included in this commit.
+Only complaintDrafts.js, ComplaintDraftPage.jsx, and index.css were staged and committed cleanly; the earlier English-only edits and three BOM-only diffs were left unstaged.
+
+---
+
 ## [8fe0d32] - 2026-12-29 22:35:45 IST
 
 - **Progression**: `bc36722` --> `dcf9653` --> `8fe0d32`
