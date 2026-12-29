@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Header from "./components/Header";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -359,6 +359,7 @@ export default function App() {
           seed={compareSeed}
           onBack={goHome}
           onSave={handleSave}
+          onDelete={requestDelete}
           onOpenStoreWorkspace={() => openStoreWorkspace(null)}
           onViewHistory={() => navigate("history")}
         />

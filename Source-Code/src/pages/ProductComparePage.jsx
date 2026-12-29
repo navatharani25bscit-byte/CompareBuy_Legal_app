@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PRODUCT_CATALOG } from "../utils/productCatalog";
 import { evaluateOptions, bestOption, calcPriceBreakdown, calcPriceDifference, formatCurrency, roundMoney } from "../utils/compare";
 import { uid } from "../utils/storage";
@@ -85,7 +85,34 @@ function initialSelection(seed) {
   return [fromCatalogEntry(PRODUCT_CATALOG[0]), { ...fromCatalogEntry(PRODUCT_CATALOG[1]), seller: "Flipkart" }];
 }
 
-export default function ProductComparePage({ records, seed, onBack, onSave, onOpenStoreWorkspace, onViewHistory }) {
+function recordToItems(record) {
+  const opts = Array.isArray(record?.options) ? record.options : [];
+  if (!opts.length) return [fromRecord(record)];
+  return opts.slice(0, MAX_PRODUCTS).map((opt) => ({
+    slotId: uid(),
+    name: opt.productName || (opt.notes ? String(opt.notes).split(" · ")[0] : record.product || "Product"),
+    brand: opt.brand || record.brand || "",
+    category: record.category || "Electronics",
+    seller: opt.seller || record.shop || "",
+    price: opt.price !== undefined && opt.price !== null ? String(opt.price) : "",
+    quantity: opt.quantity !== undefined && opt.quantity !== null ? String(opt.quantity) : "1",
+    shipping: opt.shipping !== undefined && opt.shipping !== null ? String(opt.shipping) : "0",
+    discount: opt.discount !== undefined && opt.discount !== null ? String(opt.discount) : "0",
+    discountType: opt.discountType === "amount" ? "amount" : "percent",
+    taxRate: opt.taxRate !== undefined && opt.taxRate !== null ? String(opt.taxRate) : "0",
+    warrantyMonths: opt.warrantyMonths !== undefined && opt.warrantyMonths !== null && opt.warrantyMonths !== "" ? String(opt.warrantyMonths) : "12",
+    returnDays: opt.returnDays !== undefined && opt.returnDays !== null && opt.returnDays !== "" ? String(opt.returnDays) : "30",
+  }));
+}
+
+function formatSavedDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export default function ProductComparePage({ records, seed, onBack, onSave, onDelete, onOpenStoreWorkspace, onViewHistory }) {
   const [items, setItems] = useState(() => initialSelection(seed));
   const [pickerValue, setPickerValue] = useState("");
   const [budget, setBudget] = useState("");
@@ -93,6 +120,21 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
   const [attemptedCompare, setAttemptedCompare] = useState(false);
   const [showDiffOnly, setShowDiffOnly] = useState(false);
   const [resultView, setResultView] = useState("both");
+  const [savedQuery, setSavedQuery] = useState("");
+  const [savedCategory, setSavedCategory] = useState("All");
+  const [savedScope, setSavedScope] = useState("comparisons");
+  const [viewRecord, setViewRecord] = useState(null);
+
+  useEffect(() => {
+    if (!viewRecord) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setViewRecord(null); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [viewRecord]);
 
   const selectionValid = items.length >= 2;
   const itemIssues = useMemo(() => items.map((it) => {
@@ -280,6 +322,45 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
     };
     onSave(record, false);
     setNotice("Comparison saved to your local records.");
+  }
+
+  const savedCategories = useMemo(() => {
+    const set = new Set((records || []).map((r) => r.category || "Other"));
+    return ["All", ...Array.from(set).sort()];
+  }, [records]);
+
+  const savedComparisons = useMemo(() => {
+    const q = savedQuery.trim().toLowerCase();
+    return (records || [])
+      .filter((r) => {
+        const opts = Array.isArray(r.options) ? r.options : [];
+        if (savedScope === "comparisons" && opts.length < 2) return false;
+        if (savedCategory !== "All" && (r.category || "Other") !== savedCategory) return false;
+        if (!q) return true;
+        const sellers = opts.map((o) => `${o.seller || ""} ${o.brand || ""} ${o.notes || ""}`).join(" ");
+        return [r.product, r.brand, r.shop, r.category, r.notes, sellers]
+          .filter(Boolean)
+          .some((val) => String(val).toLowerCase().includes(q));
+      })
+      .map((r) => {
+        const opts = Array.isArray(r.options) ? r.options : [];
+        const ev = evaluateOptions(opts, r.budget);
+        const win = bestOption(ev);
+        const maxT = ev.length ? Math.max(...ev.map((o) => o.total)) : 0;
+        const saving = win ? calcPriceDifference(maxT, win.total).amountDiff : 0;
+        return { raw: r, evaluated: ev, winner: win, offersCount: opts.length, saving };
+      });
+  }, [records, savedQuery, savedCategory, savedScope]);
+
+  function loadSavedComparison(record) {
+    setItems(recordToItems(record));
+    setBudget(record.budget || "");
+    setNotice(`Loaded saved comparison "${record.product}".`);
+    setAttemptedCompare(true);
+    setViewRecord(null);
+    setTimeout(() => {
+      document.getElementById("pc-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
   }
 
   return (
@@ -882,7 +963,158 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
             </>
           )}
         </div>
+
+        <section className="card pcs-section" aria-labelledby="pcs-heading">
+          <div className="pcs-head">
+            <div>
+              <p className="eyebrow">Saved Comparisons</p>
+              <h2 id="pcs-heading">Previous product comparison records</h2>
+              <p>Search, view side-by-side details, reload into the comparator above, or delete saved comparisons.</p>
+            </div>
+            <div className="pcs-scope-toggle" role="group" aria-label="Filter saved record type">
+              <button
+                type="button"
+                className={`pcs-scope-btn${savedScope === "comparisons" ? " is-active" : ""}`}
+                aria-pressed={savedScope === "comparisons"}
+                onClick={() => setSavedScope("comparisons")}
+              >
+                Comparisons (2+)
+              </button>
+              <button
+                type="button"
+                className={`pcs-scope-btn${savedScope === "all" ? " is-active" : ""}`}
+                aria-pressed={savedScope === "all"}
+                onClick={() => setSavedScope("all")}
+              >
+                All saved ({(records || []).length})
+              </button>
+            </div>
+          </div>
+
+          <div className="pcs-toolbar">
+            <input
+              type="search"
+              className="pcs-search"
+              placeholder="Search saved comparisons by product, brand, shop, category, or notes..."
+              value={savedQuery}
+              onChange={(e) => setSavedQuery(e.target.value)}
+              aria-label="Search saved comparison records"
+            />
+            <select
+              className="pcs-select"
+              value={savedCategory}
+              onChange={(e) => setSavedCategory(e.target.value)}
+              aria-label="Filter saved comparisons by category"
+            >
+              {savedCategories.map((c) => <option key={c} value={c}>{c === "All" ? "All categories" : c}</option>)}
+            </select>
+            <span className="count-pill">{savedComparisons.length} shown</span>
+          </div>
+
+          {savedComparisons.length === 0 ? (
+            <div className="pcs-empty">
+              <p className="empty-title">
+                {(records || []).length === 0
+                  ? "No saved comparison records yet"
+                  : savedQuery || savedCategory !== "All"
+                    ? "No comparisons match your search"
+                    : "No multi-offer comparisons saved yet"}
+              </p>
+              <p className="empty-text">
+                {(records || []).length === 0
+                  ? "Use “Save Comparison” above after comparing 2 or more products to keep records here."
+                  : savedQuery || savedCategory !== "All"
+                    ? "Try clearing the search box or switching to All categories."
+                    : "Switch to All saved to see single purchase records, or save a 2+ product comparison above."}
+              </p>
+              {(savedQuery || savedCategory !== "All") && (
+                <button type="button" className="btn btn-secondary btn-small" onClick={() => { setSavedQuery(""); setSavedCategory("All"); }}>
+                  Clear search
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="pcs-grid">
+              {savedComparisons.map(({ raw, winner, offersCount, saving }) => (
+                <article key={raw.id} className="pcs-card">
+                  <div className="pcs-card-top">
+                    <span className="hpt-cat">{raw.category || "Other"}</span>
+                    <span className={`pcs-offers-pill${offersCount >= 2 ? " is-comp" : ""}`}>
+                      {offersCount >= 2 ? `${offersCount} offers` : "Single"}
+                    </span>
+                  </div>
+                  <h3>{raw.product}</h3>
+                  <div className="pcs-meta">
+                    <span>Best: <strong>{winner ? formatCurrency(winner.total) : "—"}</strong>{winner?.seller ? ` · ${winner.seller}` : ""}</span>
+                    {saving > 0 && <span className="pcs-saving">Saved {formatCurrency(saving)}</span>}
+                    <small>Saved {formatSavedDate(raw.updatedAt || raw.createdAt)}</small>
+                  </div>
+                  <div className="pcs-actions">
+                    <button type="button" className="btn btn-primary btn-small" onClick={() => loadSavedComparison(raw)}>Load</button>
+                    <button type="button" className="btn btn-secondary btn-small" onClick={() => setViewRecord(raw)}>View</button>
+                    {onDelete && (
+                      <button type="button" className="btn btn-ghost btn-small danger" onClick={() => onDelete(raw.id)}>Delete</button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
+
+      {viewRecord && (
+        <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setViewRecord(null); }}>
+          <div className="modal-card pcs-modal" role="dialog" aria-modal="true" aria-labelledby="pcs-modal-title">
+            <div className="modal-head">
+              <div>
+                <span className="hpt-cat">{viewRecord.category || "Other"}</span>
+                <h3 id="pcs-modal-title">{viewRecord.product}</h3>
+                <p>Saved {formatSavedDate(viewRecord.updatedAt || viewRecord.createdAt)}</p>
+              </div>
+              <button type="button" className="modal-close" onClick={() => setViewRecord(null)} aria-label="Close comparison details">×</button>
+            </div>
+
+            <div className="pcs-modal-list">
+              {evaluateOptions(viewRecord.options || [], viewRecord.budget).map((opt, idx) => {
+                const bd = calcPriceBreakdown(opt);
+                return (
+                  <div key={opt.id || idx} className={`pcs-modal-row${opt.isBestPrice ? " is-best" : ""}`}>
+                    <div className="pcs-modal-row-head">
+                      <div>
+                        <strong>{opt.seller || `Option ${idx + 1}`}</strong>
+                        {opt.brand && <small> · {opt.brand}</small>}
+                      </div>
+                      <div className="pcs-modal-badges">
+                        {opt.isBestPrice && <span className="pcr-chip-unit">✓ Lowest</span>}
+                        <span className="score-badge good">{opt.valueScore}/100</span>
+                      </div>
+                    </div>
+                    <div className="pcs-modal-stats">
+                      <span>Qty: <strong>{bd.quantity}</strong></span>
+                      <span>Unit: <strong>{formatCurrency(bd.unitPrice)}</strong></span>
+                      <span>Discount: <strong>−{formatCurrency(bd.discountAmount)}</strong></span>
+                      <span>GST ({bd.taxRate}%): <strong>+{formatCurrency(bd.taxAmount)}</strong></span>
+                      <span>Shipping: <strong>{formatCurrency(bd.shippingAmount)}</strong></span>
+                      <span>Total: <strong>{formatCurrency(bd.total)}</strong></span>
+                    </div>
+                    <div className="pcs-modal-terms">
+                      <span>Effective unit: <strong>{formatCurrency(bd.effectiveUnit)}/unit</strong></span>
+                      <span>Warranty: {opt.warrantyMonths || 0} mo</span>
+                      <span>Return: {opt.returnDays || 0} days</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pf-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => setViewRecord(null)}>Close</button>
+              <button type="button" className="btn btn-primary" onClick={() => loadSavedComparison(viewRecord)}>Load into Comparator</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

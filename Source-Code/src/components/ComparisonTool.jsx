@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency, formatDate } from "../utils/compare";
 import { uid } from "../utils/storage";
 import { navigateTo } from "../utils/navigation";
@@ -75,6 +75,8 @@ function formFromPrefill(prefill) {
 export default function ComparisonTool({ records, selectedRecord, prefill, onSave, onDelete }) {
   const [form, setForm] = useState(() => (selectedRecord ? formFromRecord(selectedRecord) : formFromPrefill(prefill)));
   const [editingId, setEditingId] = useState(selectedRecord?.id || null);
+  const [recordQuery, setRecordQuery] = useState("");
+  const [recordCategory, setRecordCategory] = useState("All");
   const [notice, setNotice] = useState(
     selectedRecord ? "Record loaded." : prefill ? "Details prefilled from search. Add prices, discount, tax, and terms to compare." : ""
   );
@@ -169,6 +171,23 @@ export default function ComparisonTool({ records, selectedRecord, prefill, onSav
   }
 
   const maxTotal = evaluated.length ? Math.max(...evaluated.map((e) => e.total)) : 0;
+
+  const recordCategories = useMemo(() => {
+    const set = new Set((records || []).map((r) => r.category || "Other"));
+    return ["All", ...Array.from(set).sort()];
+  }, [records]);
+
+  const filteredRecords = useMemo(() => {
+    const q = recordQuery.trim().toLowerCase();
+    return (records || []).filter((r) => {
+      if (recordCategory !== "All" && (r.category || "Other") !== recordCategory) return false;
+      if (!q) return true;
+      const optText = (r.options || []).map((o) => `${o.seller || ""} ${o.brand || ""} ${o.notes || ""}`).join(" ");
+      return [r.product, r.brand, r.shop, r.category, r.notes, optText]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q));
+    });
+  }, [records, recordQuery, recordCategory]);
 
   return (
     <section className="section" id="compare">
@@ -556,19 +575,48 @@ export default function ComparisonTool({ records, selectedRecord, prefill, onSav
           <div className="card-header row-between">
             <div>
               <h3>Saved comparison records</h3>
-              <p>Your records stay in this browser. You can review or update them anytime.</p>
+              <p>Your records stay in this browser. Search, open, update, or delete them anytime.</p>
             </div>
-            <span className="count-pill">{records.length} saved</span>
+            <span className="count-pill">{filteredRecords.length} of {records.length} saved</span>
           </div>
-          {records.length === 0 ? (
+          {records.length > 0 && (
+            <div className="pcs-toolbar ctx-records-toolbar">
+              <input
+                type="search"
+                className="pcs-search"
+                placeholder="Search saved records by product, brand, or store..."
+                value={recordQuery}
+                onChange={(e) => setRecordQuery(e.target.value)}
+                aria-label="Search saved comparison records"
+              />
+              <select
+                className="pcs-select"
+                value={recordCategory}
+                onChange={(e) => setRecordCategory(e.target.value)}
+                aria-label="Filter saved records by category"
+              >
+                {recordCategories.map((c) => <option key={c} value={c}>{c === "All" ? "All categories" : c}</option>)}
+              </select>
+            </div>
+          )}
+          {filteredRecords.length === 0 ? (
             <div className="empty">
               <div className="empty-icon" aria-hidden="true">▤</div>
-              <p className="empty-title">No records yet</p>
-              <p className="empty-text">Save a comparison to build your consumer purchase record.</p>
+              <p className="empty-title">{records.length === 0 ? "No records yet" : "No records match your search"}</p>
+              <p className="empty-text">
+                {records.length === 0
+                  ? "Save a comparison to build your consumer purchase record."
+                  : "Try clearing the search box or switching categories."}
+              </p>
+              {(recordQuery || recordCategory !== "All") && (
+                <button type="button" className="btn btn-secondary btn-small" onClick={() => { setRecordQuery(""); setRecordCategory("All"); }}>
+                  Clear search
+                </button>
+              )}
             </div>
           ) : (
             <div className="records-list">
-              {records.map((r) => {
+              {filteredRecords.map((r) => {
                 const ev = evaluateOptions(r.options || [], r.budget);
                 const win = bestOption(ev);
                 return (
