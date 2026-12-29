@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4119430] - 2026-12-29 22:00:47 IST
+
+- **Progression**: `28d7ca1` --> `40f556f` --> `4119430`
+- **Old Commit Hash**: `28d7ca1` (changelog commit: `40f556f`)
+- **New Commit Hash**: `4119430`
+- **Timestamp (IST)**: `2026-12-29 22:00:47 IST`
+- **Commit Message**: `feat(form): enhance purchase form validation, progress tracker, and quick chips`
+
+### Progression Summary
+Enhanced PurchaseForm.jsx covering all required fields (product name, brand, category, quantity, shop, purchase date, and unit price in ₹) while preserving inline and modal usage plus live cost breakdown calculations.
+Strengthened validation with min/max bounds (2+ chars for brand and shop, max 120 chars for product name), future-date and pre-2000 purchase date checks using a pure local todayIso() state value, clickable role="alert" error summary chips, and automatic focus on the first invalid field.
+Added a live required-fields progress bar (X / 7 required fields / Ready to save), quick-select Indian shop chips (Amazon.in, Flipkart, Croma, Reliance Digital), common GST slab chips (0%–28%), a Reset / Clear form control, an inline saved confirmation banner, explicit top-level price saving, and green valid field borders.
+Appended scoped .pfx-* styles with prefers-reduced-motion support to index.css; verified npm run lint (0 warnings, 0 errors) and npm run build (passed in 698ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__21-02-26.log (2771 bytes at commit time) continues the active session started at 21:02:26.
+Right after the dashboard commit (28d7ca1 / 40f556f), it records typing: "Create a purchase form with product name,brand,category,quantity,shop,date and price fields with validation." followed by "commit it".
+Only the two modified purchase-form files (PurchaseForm.jsx and index.css) were staged and committed; an unrelated UTF-8 BOM difference on Dashboard.jsx was left unstaged.
+
+---
+
 ## [28d7ca1] - 2026-12-29 21:51:34 IST
 
 - **Progression**: `a2a32d9` --> `e8fe6b2` --> `28d7ca1`
