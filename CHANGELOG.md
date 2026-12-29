@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [84f937f] - 2026-12-29 22:11:28 IST
+
+- **Progression**: `988888c` --> `5440e44` --> `84f937f`
+- **Old Commit Hash**: `988888c` (changelog commit: `5440e44`)
+- **New Commit Hash**: `84f937f`
+- **Timestamp (IST)**: `2026-12-29 22:11:28 IST`
+- **Commit Message**: `feat(compare): add visual price bars, brand row, duplicate button, and GST chips`
+
+### Progression Summary
+Enhanced ProductComparePage.jsx with a dedicated Brand attribute row in the side-by-side table, a one-click Duplicate button on each product card (auto-suggesting an alternate Indian seller), and live Final total / Per unit preview strips inside each card.
+Added quick GST slab chips (0%–28%) with consistent GST / Tax labeling and persisted top-level brand and shop fields plus per-option brand when saving comparisons so Purchase History filters work smoothly.
+Added a Visual Price Comparison bar chart card above the table showing total cost in ₹ across brand, shop, and quantity, plus a Highlight differences only toggle that dims matching rows and accents differing attributes.
+Appended scoped .pcx-* styles to index.css; verified npm run lint (0 warnings, 0 errors) and npm run build (passed in 629ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the session started at 22:01:29.
+After the earlier edit/delete confirmation commit (988888c / 5440e44), it records typing: "Create a product comparison page to compare atleast two products side by side using brand,shop,quantity and price details." followed by "commit it".
+Only ProductComparePage.jsx and index.css were staged and committed cleanly.
+
+---
+
 ## [988888c] - 2026-12-29 22:09:11 IST
 
 - **Progression**: `fe02d46` --> `90953b7` --> `988888c`
