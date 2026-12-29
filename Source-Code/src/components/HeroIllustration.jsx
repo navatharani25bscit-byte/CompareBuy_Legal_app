@@ -54,20 +54,20 @@
 
         <rect x="26" y="88" width="324" height="58" rx="12" fill="#F6F9FA" />
         <text x="42" y="114" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="14" fill="#172636">Store A</text>
-        <text x="42" y="133" fontFamily="DM Sans, sans-serif" fontSize="11" fill="#748391">Shipping $6 • 14-day return</text>
-        <text x="260" y="122" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="18" fill="#5B6B7A">$129</text>
+        <text x="42" y="133" fontFamily="DM Sans, sans-serif" fontSize="11" fill="#748391">Shipping ₹99 • 7-day return</text>
+        <text x="244" y="122" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="18" fill="#5B6B7A">₹12,999</text>
 
         <rect x="26" y="156" width="324" height="64" rx="12" fill="#E7F4F2" stroke="#8FD0C5" strokeWidth="1.5" />
         <text x="42" y="183" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="14" fill="#162A3D">Store B</text>
         <text x="42" y="203" fontFamily="DM Sans, sans-serif" fontSize="11" fill="#176D61">Free shipping • 30-day return</text>
         <rect x="202" y="176" width="54" height="24" rx="12" fill="#1F8A7A" />
         <text x="211" y="192" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="10" fill="#FFFFFF">BEST</text>
-        <text x="266" y="196" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="20" fill="#176D61">$119</text>
+        <text x="244" y="196" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="20" fill="#176D61">₹11,499</text>
 
         <rect x="26" y="230" width="324" height="58" rx="12" fill="#F6F9FA" />
         <text x="42" y="256" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="14" fill="#172636">Store C</text>
-        <text x="42" y="275" fontFamily="DM Sans, sans-serif" fontSize="11" fill="#748391">Shipping $4 • 30-day return</text>
-        <text x="260" y="264" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="18" fill="#5B6B7A">$124</text>
+        <text x="42" y="275" fontFamily="DM Sans, sans-serif" fontSize="11" fill="#748391">Shipping ₹49 • 10-day return</text>
+        <text x="244" y="264" fontFamily="DM Sans, sans-serif" fontWeight="700" fontSize="18" fill="#5B6B7A">₹12,499</text>
 
         <text x="26" y="316" fontFamily="DM Sans, sans-serif" fontSize="11" fill="#748391">Total cost compared side by side</text>
       </g>

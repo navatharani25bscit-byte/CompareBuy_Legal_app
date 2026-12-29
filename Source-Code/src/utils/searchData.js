@@ -25,12 +25,12 @@ export const BRANDS = [
 ];
 
 export const SHOPS = [
-  { label: "Amazon", hint: "Online marketplace" },
-  { label: "Best Buy", hint: "Electronics retail" },
-  { label: "Walmart", hint: "General retail" },
-  { label: "Target", hint: "General retail" },
-  { label: "Currys", hint: "Electronics retail" },
-  { label: "Costco", hint: "Warehouse retail" },
+  { label: "Amazon.in", hint: "Online marketplace" },
+  { label: "Flipkart", hint: "Online marketplace" },
+  { label: "Croma", hint: "Electronics retail" },
+  { label: "Reliance Digital", hint: "Electronics retail" },
+  { label: "Vijay Sales", hint: "Electronics retail" },
+  { label: "Tata Neu", hint: "Online marketplace" },
 ];
 
 function matches(text, q) {

@@ -26,7 +26,7 @@ const PAYMENT_METHODS = [
 ];
 
 const POPULAR_BRANDS = ["Sony", "Apple", "Samsung", "Bosch", "Nike", "Philips", "LG", "Dell", "Lenovo", "Anker"];
-const POPULAR_SHOPS = ["Amazon", "Best Buy", "Walmart", "Target", "Costco", "Flipkart", "B&H Photo", "Home Depot", "IKEA"];
+const POPULAR_SHOPS = ["Amazon.in", "Flipkart", "Croma", "Reliance Digital", "Vijay Sales", "Tata Neu", "JioMart", "Myntra", "IKEA"];
 
 function initialForm() {
   return {
@@ -324,7 +324,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
               id={`${idPrefix}-shop`}
               type="text"
               list={`${idPrefix}-shop-list`}
-              placeholder="e.g., Amazon, Best Buy, or a local store"
+              placeholder="e.g., Amazon.in, Flipkart, or a local store"
               value={form.shop}
               onChange={(e) => update("shop", e.target.value)}
               onBlur={() => blur("shop")}
@@ -358,7 +358,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
           <div className={`pf-field ${showErr("price") ? "has-error" : ""}`}>
             <label htmlFor={`${idPrefix}-price`}>Price (per unit) <span className="req">*</span></label>
             <div className="price-input-affix">
-              <span aria-hidden="true">$</span>
+              <span aria-hidden="true">₹</span>
               <input
                 id={`${idPrefix}-price`}
                 type="number"
@@ -387,7 +387,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
                 onChange={(e) => update("discountType", e.target.value)}
               >
                 <option value="percent">% Percent</option>
-                <option value="amount">$ Amount</option>
+                <option value="amount">₹ Amount</option>
               </select>
               <input
                 id={`${idPrefix}-discount`}
@@ -407,7 +407,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
           </div>
 
           <div className={`pf-field ${showErr("taxRate") ? "has-error" : ""}`}>
-            <label htmlFor={`${idPrefix}-tax`}>Tax Rate (%)</label>
+            <label htmlFor={`${idPrefix}-tax`}>GST / Tax (%)</label>
             <div className="price-input-affix affix-right">
               <input
                 id={`${idPrefix}-tax`}
@@ -431,7 +431,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
           <div className={`pf-field ${showErr("shipping") ? "has-error" : ""}`}>
             <label htmlFor={`${idPrefix}-shipping`}>Shipping / Delivery</label>
             <div className="price-input-affix">
-              <span aria-hidden="true">$</span>
+              <span aria-hidden="true">₹</span>
               <input
                 id={`${idPrefix}-shipping`}
                 type="number"

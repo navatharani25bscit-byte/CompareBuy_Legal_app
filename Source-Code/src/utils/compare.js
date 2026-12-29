@@ -68,7 +68,7 @@ export function bestOption(options) {
 }
 
 export function formatCurrency(value) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(toMoney(value));
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(toMoney(value));
 }
 
 export function formatDate(iso) {

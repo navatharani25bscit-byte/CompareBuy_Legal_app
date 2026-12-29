@@ -69,7 +69,7 @@ function initialSelection(seed) {
       ];
     }
   }
-  return [fromCatalogEntry(PRODUCT_CATALOG[0]), { ...fromCatalogEntry(PRODUCT_CATALOG[1]), seller: "Best Buy" }];
+  return [fromCatalogEntry(PRODUCT_CATALOG[0]), { ...fromCatalogEntry(PRODUCT_CATALOG[1]), seller: "Flipkart" }];
 }
 
 export default function ProductComparePage({ records, seed, onBack, onSave, onOpenStoreWorkspace, onViewHistory }) {
@@ -204,10 +204,10 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
   function loadExample() {
     setItems([
       fromCatalogEntry(PRODUCT_CATALOG[0]),
-      { ...fromCatalogEntry(PRODUCT_CATALOG[0]), seller: "Best Buy", price: "139.99", discount: "0", shipping: "4.99", warrantyMonths: "12", returnDays: "15" },
-      { ...fromCatalogEntry(PRODUCT_CATALOG[2]), seller: "Walmart", price: "169.00", discount: "5" },
+      { ...fromCatalogEntry(PRODUCT_CATALOG[0]), seller: "Flipkart", price: "9499", discount: "5", shipping: "49", warrantyMonths: "12", returnDays: "10" },
+      { ...fromCatalogEntry(PRODUCT_CATALOG[2]), seller: "Croma", price: "19990", discount: "10" },
     ]);
-    setBudget("200");
+    setBudget("12000");
     setNotice("Loaded a 3-product example — adjust prices or terms below.");
   }
 
@@ -346,7 +346,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       <input value={it.seller} onChange={(e) => updateItem(it.slotId, "seller", e.target.value)} placeholder="Shop" />
                     </label>
                     <label className="pc-mini-field">
-                      <span>Unit Price ($) *</span>
+                      <span>Unit Price (₹) *</span>
                       <input type="number" min="0.01" step="0.01" value={it.price} onChange={(e) => updateItem(it.slotId, "price", e.target.value)} placeholder="0.00" />
                       {attemptedCompare && issues.priceInvalid && <small className="field-error">Price must be &gt; 0.</small>}
                     </label>
@@ -356,7 +356,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       {attemptedCompare && issues.qtyInvalid && <small className="field-error">Whole number &ge; 1.</small>}
                     </label>
                     <label className="pc-mini-field span-2">
-                      <span>{it.discountType === "amount" ? "Discount ($ off total)" : "Discount (% off)"}</span>
+                      <span>{it.discountType === "amount" ? "Discount (₹ off total)" : "Discount (% off)"}</span>
                       <div className="pc-discount-input">
                         <input
                           type="number"
@@ -368,12 +368,12 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                         />
                         <div className="pc-disc-type" role="group" aria-label="Discount type">
                           <button type="button" className={it.discountType !== "amount" ? "active" : ""} onClick={() => updateItem(it.slotId, "discountType", "percent")}>%</button>
-                          <button type="button" className={it.discountType === "amount" ? "active" : ""} onClick={() => updateItem(it.slotId, "discountType", "amount")}>$</button>
+                          <button type="button" className={it.discountType === "amount" ? "active" : ""} onClick={() => updateItem(it.slotId, "discountType", "amount")}>₹</button>
                         </div>
                       </div>
                     </label>
                     <label className="pc-mini-field">
-                      <span>Shipping ($)</span>
+                      <span>Shipping (₹)</span>
                       <input type="number" min="0" step="0.01" value={it.shipping} onChange={(e) => updateItem(it.slotId, "shipping", e.target.value)} />
                     </label>
                     <label className="pc-mini-field">
@@ -397,8 +397,8 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
 
         <div className="card pc-run-bar">
           <div className="pc-budget-field">
-            <label htmlFor="pc-budget">Budget (optional, $)</label>
-            <input id="pc-budget" type="number" min="0" step="0.01" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="e.g., 300" />
+            <label htmlFor="pc-budget">Budget (optional, ₹)</label>
+            <input id="pc-budget" type="number" min="0" step="0.01" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="e.g., 15000" />
           </div>
           <div className="pc-run-actions">
             <button type="button" className="btn btn-primary" onClick={runCompare}>Compare Products</button>
@@ -414,7 +414,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
               <p className="empty-text">
                 {!selectionValid
                   ? "You need at least 2 selected products to compare. Add another product using the selector above."
-                  : "Enter a valid name, price greater than $0, and whole quantity of at least 1 for each product."}
+                  : "Enter a valid name, price greater than ₹0, and whole quantity of at least 1 for each product."}
               </p>
             </div>
           ) : (
@@ -600,7 +600,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
               </div>
 
               <div className="pc-formula-note">
-                Formulas: <strong>Discount</strong> = list subtotal × discount % (or $ amount, capped at subtotal) · <strong>Tax</strong> = (subtotal − discount) × tax % · <strong>Total</strong> = subtotal − discount + tax + shipping · <strong>Effective unit price</strong> = total ÷ quantity.
+                Formulas: <strong>Discount</strong> = list subtotal × discount % (or ₹ amount, capped at subtotal) · <strong>GST / Tax</strong> = (subtotal − discount) × tax % · <strong>Total</strong> = subtotal − discount + tax + shipping · <strong>Effective unit price</strong> = total ÷ quantity.
               </div>
 
               <div className="pc-diff-section">
