@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8fe0d32] - 2026-12-29 22:35:45 IST
+
+- **Progression**: `bc36722` --> `dcf9653` --> `8fe0d32`
+- **Old Commit Hash**: `bc36722` (changelog commit: `dcf9653`)
+- **New Commit Hash**: `8fe0d32`
+- **Timestamp (IST)**: `2026-12-29 22:35:45 IST`
+- **Commit Message**: `feat(legal): explain five common consumer issues with proof and lawful next steps`
+
+### Progression Summary
+Added bilingual (Simple English and सरल हिन्दी) guides in Source-Code/src/utils/indiaRights.js covering all five common consumer issues: Overcharging (above MRP/hidden fees), Defective Products, Misleading Advertisements & Fake Discounts, Incorrect Billing & Wrong GST, and Unfair Trade Practices & Unfair Contracts.
+Each issue includes a clear plain-language explanation, a realistic India ₹ example, a proof-to-keep evidence list, and numbered lawful next steps (seller notice, Helpline 1915, Grievance Officer, Legal Metrology / CCPA, and e-Daakhil).
+Rendered a new `#la-issues` section on LegalAwarenessPage.jsx with a Common Issues hero jump button, interactive filter pills (`All 5 issues` or any single topic), themed icon cards, and direct `Draft complaint for this →` buttons.
+Appended scoped `.lai-*` styles to index.css; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 645ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active VS Code session.
+After the earlier CPA 2019 & mechanisms commit (bc36722 / dcf9653), it records typing: "Explain overcharging,defective products,misleading advertisements, incorrect billing and unfair trade parctices with lawful next step." followed by "commit it".
+A trailing partial draft line for an upcoming complaint draft generator prompt appears after commit_it and was not included in this commit.
+Only indiaRights.js, LegalAwarenessPage.jsx, and index.css were staged and committed cleanly; the three unrelated BOM-only diffs were left unstaged.
+
+---
+
 ## [bc36722] - 2026-12-29 22:34:16 IST
 
 - **Progression**: `d380ac4` --> `e3d36f5` --> `bc36722`
