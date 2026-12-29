@@ -194,15 +194,57 @@ const RIGHT_VISUALS = {
   },
 };
 
+const MECH_ICONS = {
+  authority: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M12 3 4 7v2h16V7l-8-4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  ),
+  court: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M12 3v18M7 21h10M5 7h14M6 7l-2.5 6h5L6 7ZM18 7l-2.5 6h5L18 7Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  phone: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.36 2.3.55 3.6.55a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.55 3.55a1 1 0 0 1-.25 1l-2.2 2.25Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  ),
+  portal: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 20h8M12 17v3m-3.5-9.5L11 13l4.5-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  handshake: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M3 11 7.5 6.5a2 2 0 0 1 2.8 0L12 8.2l1.7-1.7a2 2 0 0 1 2.8 0L21 11l-4 6-3-2-2 2-2-2-3 2-4-6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  ),
+  standards: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <circle cx="12" cy="9" r="6" stroke="currentColor" strokeWidth="1.7" />
+      <path d="m9.2 9 1.9 1.9 3.7-3.8M8.5 14.5 7 21l5-2.6L17 21l-1.5-6.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+};
+
 export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate }) {
   const [lang, setLang] = useState("en");
   const [expandedRight, setExpandedRight] = useState(null);
+  const [checkedDuties, setCheckedDuties] = useState({});
   const [openFaq, setOpenFaq] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState({});
 
   const t = INDIA_RIGHTS_CONTENT[lang];
   const answeredCount = Object.keys(quizAnswers).length;
   const correctCount = t.quiz.filter((q, qi) => quizAnswers[qi] === q.correct).length;
+  const checkedDutiesCount = Object.values(checkedDuties).filter(Boolean).length;
+
+  function toggleDuty(idx) {
+    setCheckedDuties((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  }
 
   function scrollToBlock(id) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -265,6 +307,12 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
               {lang === "en" ? "6 Rights" : "6 अधिकार"}
             </button>
             <button type="button" onClick={() => scrollToBlock("la-cpa")}>CPA 2019</button>
+            <button type="button" onClick={() => scrollToBlock("la-mechanisms")}>
+              {lang === "en" ? "Mechanisms" : "सुरक्षा तंत्र"}
+            </button>
+            <button type="button" onClick={() => scrollToBlock("la-resp")}>
+              {lang === "en" ? "Responsibilities" : "कर्तव्य"}
+            </button>
             <button type="button" onClick={() => scrollToBlock("la-steps")}>
               {lang === "en" ? "How to Complain" : "शिकायत कैसे करें"}
             </button>
@@ -365,24 +413,104 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
               </article>
             ))}
           </div>
+
+          {Array.isArray(t.actCompareRows) && t.actCompareRows.length > 0 && (
+            <div className="card lam-compare-card">
+              <div className="lam-compare-head">
+                <h4>{t.actCompareTitle}</h4>
+                <span className="lam-badge-new">
+                  {lang === "en" ? "Modernised Law" : "आधुनिक कानून"}
+                </span>
+              </div>
+              <div className="lam-table-scroll">
+                <table className="lam-compare-table">
+                  <thead>
+                    <tr>
+                      <th>{lang === "en" ? "Feature" : "विशेषता"}</th>
+                      <th>{lang === "en" ? "CPA 1986 (Old)" : "अधिनियम 1986 (पुराना)"}</th>
+                      <th>{lang === "en" ? "CPA 2019 (Current)" : "अधिनियम 2019 (वर्तमान)"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t.actCompareRows.map((row) => (
+                      <tr key={row.feature}>
+                        <td><strong>{row.feature}</strong></td>
+                        <td className="lam-old">{row.oldAct}</td>
+                        <td className="lam-new">✓ {row.newAct}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </section>
 
-        <section className="ir-edu-block">
-          <div className="ir-block-head">
-            <p className="eyebrow">Responsible shopping</p>
-            <h3>{t.respTitle}</h3>
-            <p>{t.respLead}</p>
+        {Array.isArray(t.mechanisms) && t.mechanisms.length > 0 && (
+          <section id="la-mechanisms" className="ir-edu-block lam-section" aria-labelledby="la-mech-heading">
+            <div className="ir-block-head">
+              <p className="eyebrow">{t.mechEyebrow}</p>
+              <h3 id="la-mech-heading">{t.mechTitle}</h3>
+              <p>{t.mechLead}</p>
+            </div>
+            <div className="lam-grid">
+              {t.mechanisms.map((m, idx) => (
+                <article className={`card lam-card lam-c${idx % 6}`} key={m.id}>
+                  <div className="lam-card-top">
+                    <span className="lam-icon-wrap">{MECH_ICONS[m.icon] || MECH_ICONS.authority}</span>
+                    <span className="lam-tag">{m.tag}</span>
+                  </div>
+                  <h4>{m.title}</h4>
+                  <p className="lam-simple">{m.simple}</p>
+                  <div className="lam-detail-box">
+                    <p><strong>{t.mechLabelAction}</strong> {m.action}</p>
+                    <p><strong>{t.mechLabelAccess}</strong> {m.access}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="la-resp" className="ir-edu-block lam-section">
+          <div className="ir-block-head lam-resp-head-row">
+            <div>
+              <p className="eyebrow">Responsible shopping</p>
+              <h3>{t.respTitle}</h3>
+              <p>{t.respLead}</p>
+            </div>
+            <span className="lam-duty-progress" role="status">
+              {lang === "en"
+                ? `${checkedDutiesCount} / ${t.responsibilities.length} habits checked`
+                : `${checkedDutiesCount} / ${t.responsibilities.length} आदतें जाँचीं`}
+            </span>
           </div>
           <div className="ir-resp-grid">
-            {t.responsibilities.map((r) => (
-              <div className="card ir-resp-card" key={r.title}>
-                <div className="ir-resp-head">
-                  <span className="ir-resp-check" aria-hidden="true">✓</span>
-                  <h4>{r.title}</h4>
+            {t.responsibilities.map((r, idx) => {
+              const isChecked = Boolean(checkedDuties[idx]);
+              return (
+                <div className={`card ir-resp-card lam-resp-card${isChecked ? " is-checked" : ""}`} key={r.title}>
+                  <div className="ir-resp-head lam-resp-top">
+                    <button
+                      type="button"
+                      className={`lam-duty-check${isChecked ? " is-checked" : ""}`}
+                      aria-pressed={isChecked}
+                      aria-label={`Mark "${r.title}" as practiced`}
+                      onClick={() => toggleDuty(idx)}
+                    >
+                      {isChecked ? "✓" : String(idx + 1)}
+                    </button>
+                    <div>
+                      <span className="lam-duty-label">
+                        {lang === "en" ? `DUTY ${String(idx + 1).padStart(2, "0")}` : `कर्तव्य ${String(idx + 1).padStart(2, "0")}`}
+                      </span>
+                      <h4>{r.title}</h4>
+                    </div>
+                  </div>
+                  <p>{r.text}</p>
                 </div>
-                <p>{r.text}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
