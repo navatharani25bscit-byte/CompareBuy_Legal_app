@@ -92,6 +92,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
   const [notice, setNotice] = useState("");
   const [attemptedCompare, setAttemptedCompare] = useState(false);
   const [showDiffOnly, setShowDiffOnly] = useState(false);
+  const [resultView, setResultView] = useState("both");
 
   const selectionValid = items.length >= 2;
   const itemIssues = useMemo(() => items.map((it) => {
@@ -136,8 +137,11 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
     const minTotal = totals.length ? Math.min(...totals) : 0;
     const maxTotal = totals.length ? Math.max(...totals) : 0;
     const minEffectiveUnit = unitPrices.length ? Math.min(...unitPrices.map((u) => u.effectiveUnit)) : 0;
+    const maxValueScore = evaluated.length ? Math.max(...evaluated.map((e) => e.valueScore)) : 0;
     const maxWarranty = Math.max(...items.map((it) => Number(it.warrantyMonths) || 0), 0);
     const maxReturn = Math.max(...items.map((it) => Number(it.returnDays) || 0), 0);
+    const bestUnitIdx = unitPrices.findIndex((u) => Math.abs(u.effectiveUnit - minEffectiveUnit) < 0.005);
+    const bestValueIdx = evaluated.findIndex((e) => e.valueScore === maxValueScore);
 
     const pairwise = [];
     for (let i = 0; i < items.length; i += 1) {
@@ -161,7 +165,7 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
       }
     }
 
-    return { evaluated, winner, breakdowns, unitPrices, minTotal, maxTotal, minEffectiveUnit, maxWarranty, maxReturn, pairwise };
+    return { evaluated, winner, breakdowns, unitPrices, minTotal, maxTotal, minEffectiveUnit, maxValueScore, bestUnitIdx, bestValueIdx, maxWarranty, maxReturn, pairwise };
   }, [items, budget]);
 
   function updateItem(slotId, field, value) {
@@ -481,17 +485,150 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
             </div>
           ) : (
             <>
-              <div className="pc-winner-banner">
+              <div className="pc-winner-banner pcr-spotlight-banner">
                 <div>
-                  <span className="pc-winner-label">Best overall value</span>
-                  <h3>{items[comparison.evaluated.indexOf(comparison.winner)]?.name || comparison.winner.seller}</h3>
+                  <div className="pcr-spotlight-tags">
+                    <span className="pcr-badge-value">★ Better Value Pick</span>
+                    {comparison.bestUnitIdx >= 0 && (
+                      <span className="pcr-badge-unit">✓ Lowest Unit: {items[comparison.bestUnitIdx]?.name || `Product ${comparison.bestUnitIdx + 1}`}</span>
+                    )}
+                  </div>
+                  <h3>
+                    {items[comparison.bestValueIdx >= 0 ? comparison.bestValueIdx : comparison.evaluated.indexOf(comparison.winner)]?.name || comparison.winner.seller}
+                  </h3>
                   <p>
-                    Total {formatCurrency(comparison.winner.total)} · Best price highlight: {formatCurrency(comparison.minTotal)}
-                    {comparison.maxTotal > comparison.minTotal && ` · Saves ${formatCurrency(comparison.maxTotal - comparison.minTotal)} vs highest price`}
+                    {comparison.bestValueIdx >= 0 ? `Value Score ${comparison.evaluated[comparison.bestValueIdx].valueScore}/100` : ""}
+                    {comparison.bestUnitIdx >= 0 ? ` · Lowest comparable unit price: ${formatCurrency(comparison.minEffectiveUnit)}/unit` : ""}
+                    {comparison.maxTotal > comparison.minTotal && ` · Saves ${formatCurrency(comparison.maxTotal - comparison.minTotal)} vs costliest total`}
                   </p>
                 </div>
                 <button type="button" className="btn btn-primary" onClick={handleSaveComparison}>Save this comparison</button>
               </div>
+
+              <div className="pcr-view-bar">
+                <div className="pcr-view-legend">
+                  <span><i className="pcr-dot unit" />Lower Comparable Unit Price</span>
+                  <span><i className="pcr-dot value" />Better Value Score</span>
+                </div>
+                <div className="pcr-view-pills" role="group" aria-label="Choose comparison results display">
+                  {[
+                    { id: "both", label: "Cards & Table" },
+                    { id: "cards", label: "Cards Only" },
+                    { id: "table", label: "Table Only" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`pcr-view-pill${resultView === opt.id ? " is-active" : ""}`}
+                      aria-pressed={resultView === opt.id}
+                      onClick={() => setResultView(opt.id)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {(resultView === "both" || resultView === "cards") && (
+                <div className="pcr-cards-grid">
+                  {items.map((it, idx) => {
+                    const bd = comparison.breakdowns[idx];
+                    const up = comparison.unitPrices[idx];
+                    const ev = comparison.evaluated[idx];
+                    const isBestUnit = Math.abs(up.effectiveUnit - comparison.minEffectiveUnit) < 0.005;
+                    const isBestValue = ev.valueScore === comparison.maxValueScore;
+                    const isBestTotal = Math.abs(bd.total - comparison.minTotal) < 0.005;
+                    const unitDiff = calcPriceDifference(up.effectiveUnit, comparison.minEffectiveUnit);
+                    const totalDiff = calcPriceDifference(bd.total, comparison.minTotal);
+                    const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
+
+                    return (
+                      <article
+                        key={it.slotId}
+                        className={`card pcr-card${isBestValue ? " is-best-value" : ""}${isBestUnit ? " is-best-unit" : ""}`}
+                      >
+                        <div className="pcr-card-top">
+                          <span className={`pc-slot-badge s${idx}`}>#{idx + 1}</span>
+                          <span className="hpt-cat">{it.category}</span>
+                        </div>
+
+                        <div className="pcr-card-badges">
+                          {isBestUnit && <span className="pcr-chip-unit">✓ Lower Unit Price</span>}
+                          {isBestValue && <span className="pcr-chip-value">★ Better Value</span>}
+                          {isBestTotal && !isBestUnit && <span className="pcr-chip-total">Lowest Total</span>}
+                        </div>
+
+                        <div className="pcr-card-heading">
+                          <h3>{it.name}</h3>
+                          <p>{[it.brand || "Unbranded", it.seller || "Store"].join(" · ")} · {qty} unit{qty === 1 ? "" : "s"}</p>
+                        </div>
+
+                        <div className={`pcr-unit-hero${isBestUnit ? " is-best" : ""}`}>
+                          <span>Comparable Unit Price</span>
+                          <strong>
+                            {formatCurrency(up.effectiveUnit)}
+                            <small>/unit</small>
+                          </strong>
+                          <em>
+                            {unitDiff.isEqual
+                              ? "Lowest cost per unit"
+                              : `+${formatCurrency(unitDiff.amountDiff)}/unit (+${unitDiff.percentDiff.toFixed(1)}%)`}
+                          </em>
+                        </div>
+
+                        <dl className="pcr-breakdown">
+                          <div>
+                            <dt>List subtotal ({qty}×)</dt>
+                            <dd>{formatCurrency(bd.subtotal)}</dd>
+                          </div>
+                          <div className={bd.discountAmount > 0 ? "is-disc" : ""}>
+                            <dt>Discount</dt>
+                            <dd>{bd.discountAmount > 0 ? `−${formatCurrency(bd.discountAmount)}` : formatCurrency(0)}</dd>
+                          </div>
+                          <div>
+                            <dt>GST / Tax ({it.taxRate || 0}%)</dt>
+                            <dd>+{formatCurrency(bd.taxAmount)}</dd>
+                          </div>
+                          <div>
+                            <dt>Shipping</dt>
+                            <dd>{bd.shippingAmount === 0 ? "Free" : `+${formatCurrency(bd.shippingAmount)}`}</dd>
+                          </div>
+                          <div className="pcr-total-line">
+                            <dt>Final Total</dt>
+                            <dd>
+                              <strong>{formatCurrency(bd.total)}</strong>
+                              {!totalDiff.isEqual && <small>+{formatCurrency(totalDiff.amountDiff)}</small>}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <div className="pcr-value-block">
+                          <div className="pcr-value-head">
+                            <span>Value Score</span>
+                            <strong>{ev.valueScore}/100</strong>
+                          </div>
+                          <div className="pcr-value-track" aria-hidden="true">
+                            <span
+                              className={isBestValue ? "is-best" : ""}
+                              style={{ width: `${Math.min(100, Math.max(4, ev.valueScore))}%` }}
+                            />
+                          </div>
+                          <div className="pcr-terms-row">
+                            <span>{it.warrantyMonths || 0} mo warranty</span>
+                            <span>{it.returnDays || 0}d return</span>
+                          </div>
+                        </div>
+
+                        {Number(budget) > 0 && (
+                          <div className={`pcr-budget-tag ${bd.total <= Number(budget) ? "ok" : "warn"}`}>
+                            {bd.total <= Number(budget) ? "Within budget" : `Over budget by ${formatCurrency(calcPriceDifference(bd.total, Number(budget)).amountDiff)}`}
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="card pcx-visual-card">
                 <div className="pcx-visual-head">
@@ -536,21 +673,26 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                 </div>
               </div>
 
+              {(resultView === "both" || resultView === "table") && (
               <div className="card pc-table-card">
                 <div className="pc-table-scroll">
                   <table className={`pc-compare-table${showDiffOnly ? " pcx-diff-only" : ""}`}>
                     <thead>
                       <tr>
                         <th className="pc-attr-col">Attribute</th>
-                        {items.map((it, idx) => (
-                          <th key={it.slotId} className={comparison.winner?.id === it.slotId ? "col-winner" : ""}>
+                        {items.map((it, idx) => {
+                          const isColBestValue = comparison.evaluated[idx]?.valueScore === comparison.maxValueScore;
+                          return (
+                          <th key={it.slotId} className={isColBestValue ? "col-winner pcr-col-value" : comparison.winner?.id === it.slotId ? "col-winner" : ""}>
                             <div className="pc-th-product">
                               <span className={`pc-slot-badge s${idx}`}>#{idx + 1}</span>
                               <strong>{it.name}</strong>
                               {it.brand && <small>{it.brand}</small>}
+                              {isColBestValue && <span className="pcr-th-badge">★ Better Value</span>}
                             </div>
                           </th>
-                        ))}
+                          );
+                        })}
                       </tr>
                     </thead>
                     <tbody>
@@ -695,16 +837,21 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onOp
                       </tr>
                       <tr>
                         <td className="pc-attr-col">Value Score</td>
-                        {comparison.evaluated.map((ev) => (
-                          <td key={ev.id}>
+                        {comparison.evaluated.map((ev) => {
+                          const isTopValue = ev.valueScore === comparison.maxValueScore;
+                          return (
+                          <td key={ev.id} className={isTopValue ? "pcr-cell-value" : ""}>
                             <span className={`score-badge ${ev.valueScore >= 60 ? "good" : ev.valueScore >= 35 ? "mid" : "low"}`}>{ev.valueScore}/100</span>
+                            {isTopValue && <span className="pcr-value-tag">★ Better value</span>}
                           </td>
-                        ))}
+                          );
+                        })}
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
+              )}
 
               <div className="pc-formula-note">
                 Formulas: <strong>Discount</strong> = list subtotal × discount % (or ₹ amount, capped at subtotal) · <strong>GST / Tax</strong> = (subtotal − discount) × tax % · <strong>Total</strong> = subtotal − discount + tax + shipping · <strong>Effective unit price</strong> = total ÷ quantity.
