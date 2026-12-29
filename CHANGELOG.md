@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [96fac2d] - 2026-12-29 22:13:35 IST
+
+- **Progression**: `84f937f` --> `26353ca` --> `96fac2d`
+- **Old Commit Hash**: `84f937f` (changelog commit: `26353ca`)
+- **New Commit Hash**: `96fac2d`
+- **Timestamp (IST)**: `2026-12-29 22:13:35 IST`
+- **Commit Message**: `fix(math): harden paise rounding, unit prices, and price-difference helpers`
+
+### Progression Summary
+Hardened roundMoney and added roundPercent in Source-Code/src/utils/compare.js using toPrecision(12) scaling and -0 normalization so classic IEEE-754 decimal edge cases (1.005, 35.855, 1000.1 - 999.9) round to exact paise.
+Clamped negative unit prices and discounts to 0 in calcPriceBreakdown, and expanded its output with unitPrice, quantity, discountRate, taxRate, taxPerUnit, afterDiscountUnit, and effectiveUnit.
+Added calcPriceDifference(a, b) and updated evaluateOptions and bestOption to round savingsVsMax, expose diffFromMin and percentAboveMin, use epsilon-safe tie checks, and give equal/single-option records full price score instead of 0.
+Updated ProductComparePage.jsx to reuse calcPriceBreakdown unit prices and calcPriceDifference across pairwise cards, difference rows, and price bars; passed all Node.js calculation assertions, npm run lint (0 warnings, 0 errors), and npm run build (486ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the session started at 22:01:29.
+After the earlier product-comparison commit (84f937f / 26353ca), it records typing: "Calculate unit prices,discounts,taxes,total costs and price difference accurately." followed by "commit it".
+Only compare.js and ProductComparePage.jsx were staged and committed cleanly.
+
+---
+
 ## [84f937f] - 2026-12-29 22:11:28 IST
 
 - **Progression**: `988888c` --> `5440e44` --> `84f937f`
