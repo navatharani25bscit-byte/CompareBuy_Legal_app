@@ -9,6 +9,7 @@ import ComplaintDraftPage from "./pages/ComplaintDraftPage";
 import WishlistPage from "./pages/WishlistPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import ProfilePage from "./pages/ProfilePage";
+import LegalAwarenessPage from "./pages/LegalAwarenessPage";
 import Footer from "./components/Footer";
 import AddPurchaseModal from "./components/AddPurchaseModal";
 import ConfirmDialog from "./components/ConfirmDialog";
@@ -127,7 +128,7 @@ export default function App() {
 
   function navigate(rawId, options) {
     const id = ROUTE_ALIASES[rawId] || rawId;
-    if (id === "wishlist" || id === "analytics" || id === "profile") {
+    if (id === "wishlist" || id === "analytics" || id === "profile" || id === "awareness") {
       setActivePage(id);
       setView(id);
       window.scrollTo({ top: 0 });
@@ -380,7 +381,14 @@ export default function App() {
         <ComplaintDraftPage
           records={records}
           onBack={goHome}
-          onOpenAwareness={() => { setView("home"); setActivePage("awareness"); setTimeout(() => scrollToSection("awareness"), 30); }}
+          onOpenAwareness={() => navigate("awareness")}
+        />
+      )}
+      {view === "awareness" && (
+        <LegalAwarenessPage
+          onBack={goHome}
+          onOpenComplaint={() => navigate("complaint")}
+          onNavigate={navigate}
         />
       )}
       {view === "wishlist" && (
