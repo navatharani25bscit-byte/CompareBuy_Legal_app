@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ba485e1] - 2026-12-29 22:30:55 IST
+
+- **Progression**: `87ada22` --> `e12e3fd` --> `ba485e1`
+- **Old Commit Hash**: `87ada22` (changelog commit: `e12e3fd`)
+- **New Commit Hash**: `ba485e1`
+- **Timestamp (IST)**: `2026-12-29 22:30:55 IST`
+- **Commit Message**: `feat(analytics): add spending summaries, category stats, shop-wise breakdown, and SVG charts`
+
+### Progression Summary
+Upgraded AnalyticsPage.jsx into a full interactive analytics report computed strictly from actual saved records and wishlist data, with timeframe (All time, 90 days, 30 days), category, and record-type (All, Compared 2+, Single) filters plus Reset.
+Added comprehensive spending summaries (total spending incl. GST, savings found and savings rate %, discounts & GST summary, offers evaluated) and a Top Category / Top Shop / Highest / Lowest highlights strip.
+Built dependency-free interactive SVG charts: a Monthly Spending & Savings grouped bar chart with hover/focus readout, a Category Statistics donut chart with live legend, and a stacked Where Your Money Goes cost composition bar (net taxable, GST, shipping, discounts).
+Added a sortable Shop-Wise Spending breakdown (bars + table showing winning spend, % share, win rate %, average deal, and savings found, normalizing multi-product seller labels), kept the clickable Best Price vs Highest Offer bars and Wishlist overview card intact, and appended scoped `.anx-*` styles to index.css; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 793ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active session in Antigravity Settings in VS Code.
+After the earlier wishlist-comparison commit (87ada22 / e12e3fd), it records typing: "Create an analystics page with spending summaries,category statistics, shop-wise spending and comparison charts using actual records." followed by "commit it".
+A trailing line begins drafting an upcoming legal awareness prompt after commit_it and was not included in this commit.
+Only AnalyticsPage.jsx and index.css were staged and committed cleanly; the three unrelated BOM-only diffs were left unstaged.
+
+---
+
 ## [87ada22] - 2026-12-29 22:28:32 IST
 
 - **Progression**: `a21b3c7` --> `d44534f` --> `87ada22`
