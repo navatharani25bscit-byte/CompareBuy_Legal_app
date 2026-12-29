@@ -5733,3 +5733,172 @@ body .app .cd-page {
 @media (prefers-reduced-motion: reduce) {
   .pfx-progress-track span { transition: none !important; }
 }
+
+
+/* ============================================================
+   ComparisonTool Discount, Tax & Calculation Breakdown (.ctx-*)
+   ============================================================ */
+.ctx-option-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ctx-discount-field > label,
+.ctx-option-card .field > label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #364b5c;
+  margin-bottom: 5px;
+  display: block;
+}
+.ctx-gst-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ctx-gst-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f1f6f9;
+  border: 1px solid #d9e4eb;
+  color: #3c5061;
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.ctx-gst-chip:hover {
+  background: var(--teal-pale);
+  border-color: #b7ddd7;
+  color: var(--teal-dark);
+}
+.ctx-gst-chip.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+.ctx-inline-warn {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: #b54337;
+}
+.ctx-live-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #f4f8fa;
+  border: 1px solid #e0eaf0;
+  font-size: 0.77rem;
+  color: #465a6a;
+  font-variant-numeric: tabular-nums;
+}
+.ctx-live-strip strong { color: var(--navy-900); }
+.ctx-live-strip .is-disc strong { color: var(--teal-dark); }
+.ctx-live-final {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--teal-pale);
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+.ctx-live-final strong { color: var(--teal-dark); }
+
+.ctx-cell-disc { color: var(--teal-dark); font-weight: 600; white-space: nowrap; }
+
+.ctx-breakdown-section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-light);
+}
+.ctx-breakdown-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 12px;
+}
+.ctx-breakdown-head h4 {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--navy-900);
+  margin: 0;
+}
+.ctx-breakdown-head span {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.ctx-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.ctx-receipt {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f8fbfc;
+  border: 1px solid #e1ebf0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ctx-receipt.is-best {
+  background: #f2fbf8;
+  border-color: #9bd3c8;
+  box-shadow: 0 8px 20px rgba(31, 138, 122, 0.08);
+}
+.ctx-receipt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ctx-receipt-top strong { font-size: 0.88rem; color: var(--navy-900); }
+.ctx-receipt-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.ctx-receipt-lines div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ctx-receipt-lines dt { color: var(--ink-muted); }
+.ctx-receipt-lines dt small { font-size: 0.7rem; color: var(--ink-soft); }
+.ctx-receipt-lines dd { margin: 0; font-weight: 600; color: #2d4152; }
+.ctx-line-disc dd { color: var(--teal-dark); }
+.ctx-line-sub {
+  padding-top: 5px;
+  margin-top: 2px;
+  border-top: 1px dashed #d8e4ea;
+}
+.ctx-line-sub dt,
+.ctx-line-sub dd { font-weight: 700; color: var(--navy-900); }
+.ctx-receipt-total {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1.5px solid #d5e2e9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.ctx-receipt-total span { font-size: 0.8rem; font-weight: 700; color: var(--navy-900); }
+.ctx-receipt-total strong { font-size: 1.05rem; color: var(--teal-dark); font-family: var(--font-serif); }
+
+@media (max-width: 640px) {
+  .ctx-live-final { margin-left: 0; }
+}
