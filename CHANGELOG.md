@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a21b3c7] - 2026-12-29 22:17:40 IST
+
+- **Progression**: `89857e9` --> `abcbed8` --> `a21b3c7`
+- **Old Commit Hash**: `89857e9` (changelog commit: `abcbed8`)
+- **New Commit Hash**: `a21b3c7`
+- **Timestamp (IST)**: `2026-12-29 22:17:40 IST`
+- **Commit Message**: `feat(compare): add saved comparison browser with search, view modal, load, and delete`
+
+### Progression Summary
+Added a Saved Product Comparison Records browser directly on ProductComparePage.jsx with Comparisons (2+) / All saved scope toggle, live search (product, brand, shop, category, notes), and category filter dropdown.
+Each saved comparison card displays winning total in ₹, savings found, offer count, en-IN saved date, and working Load (restores offers directly into the side-by-side comparator), View (opens a detailed breakdown modal of every offer), and Delete buttons.
+Wired onDelete={requestDelete} from App.jsx into ProductComparePage so deletions use the shared stats-impact ConfirmDialog and one-click Undo toast, and added live search + category filter controls to the Saved comparison records section inside ComparisonTool.jsx.
+Appended scoped .pcs-* styles to index.css; verified npm run lint (0 warnings, 0 errors) and npm run build (passed in 592ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the session started at 22:01:29.
+After the earlier result-cards commit (89857e9 / abcbed8), it records typing: "Allow users to save,view,search and delete previous product comparison records." followed by "commit it".
+All four modified files (App.jsx, ProductComparePage.jsx, ComparisonTool.jsx, and index.css) were staged and committed cleanly.
+
+---
+
 ## [89857e9] - 2026-12-29 22:15:29 IST
 
 - **Progression**: `96fac2d` --> `577945b` --> `89857e9`
