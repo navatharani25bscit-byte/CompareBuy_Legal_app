@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d380ac4] - 2026-12-29 22:32:43 IST
+
+- **Progression**: `ba485e1` --> `b21f6eb` --> `d380ac4`
+- **Old Commit Hash**: `ba485e1` (changelog commit: `b21f6eb`)
+- **New Commit Hash**: `d380ac4`
+- **Timestamp (IST)**: `2026-12-29 22:32:43 IST`
+- **Commit Message**: `feat(legal): add dedicated Legal Awareness page with six consumer rights icon cards`
+
+### Progression Summary
+Created a dedicated LegalAwarenessPage.jsx routed from App.jsx whenever users open Legal Awareness, while keeping the existing homepage Awareness section completely intact.
+Designed six themed, attractive multi-color SVG icon cards for the major Indian consumer rights under the Consumer Protection Act, 2019 (Safety, Be Informed, Choose, Be Heard, Redressal, and Consumer Education) with bilingual Simple English / सरल हिन्दी support, real-life examples, and expandable "What you can do" action tips.
+Added a midnight-navy and teal Legal Awareness hero with 1915/2-year/no-lawyer quick-fact cards, quick-jump section pills, and carried over the full CPA 2019 guide, responsibilities, interactive quiz, 5-step complaint workflow, e-commerce rules, jurisdiction tiers, complaint draft CTA, and FAQs.
+Appended scoped `.la-*` styles to index.css; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 715ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active VS Code session.
+After the earlier analytics commit (ba485e1 / b21f6eb), it records typing: "Create a Legal Awareness page explaining the six major Indian consumer rights using attractive icon cards." followed by "commit it".
+A trailing partial draft line for an upcoming CPA 2019 prompt appears after commit_it and was not included in this commit.
+Only LegalAwarenessPage.jsx, App.jsx, and index.css were staged and committed cleanly; the three unrelated BOM-only diffs were left unstaged.
+
+---
+
 ## [ba485e1] - 2026-12-29 22:30:55 IST
 
 - **Progression**: `87ada22` --> `e12e3fd` --> `ba485e1`
