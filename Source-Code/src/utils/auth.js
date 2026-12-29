@@ -3,16 +3,19 @@
 export function loadSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || typeof parsed.email !== "string" || !parsed.email) return null;
+    return { ...parsed, name: typeof parsed.name === "string" && parsed.name ? parsed.name : parsed.email };
   } catch {
     return null;
   }
 }
 
 export function saveSession(email, remember = true, nameOverride = "") {
-  const clean = email.trim();
+  const clean = String(email || "").trim();
   const fallbackName = clean.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const displayName = nameOverride.trim() || fallbackName;
+  const displayName = String(nameOverride || "").trim() || fallbackName;
   const session = { email: clean, name: displayName, loginAt: new Date().toISOString() };
   try {
     if (remember) {
@@ -38,7 +41,7 @@ export function clearSession() {
 }
 
 export function updateSessionName(name) {
-  const clean = (name || "").trim();
+  const clean = String(name || "").trim();
   if (!clean) return null;
   try {
     for (const store of [localStorage, sessionStorage]) {

@@ -121,7 +121,7 @@ export default function WishlistPage({ items = [], onAdd, onRemove, onCompareIte
       setFormError("Please enter a product name.");
       return;
     }
-    if (!cleanSeller || Number(price) <= 0) {
+    if (!cleanSeller || !Number.isFinite(Number(price)) || Number(price) <= 0) {
       setFormError("Please enter a valid seller and a price greater than zero (₹).");
       return;
     }

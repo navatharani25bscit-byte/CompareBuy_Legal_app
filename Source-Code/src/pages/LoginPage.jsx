@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import BrandLogo from "../components/BrandLogo";
 import { saveSession } from "../utils/auth";
 
@@ -26,6 +26,11 @@ export default function LoginPage({ onBack, onSuccess, onSwitchToRegister }) {
   const [touched, setTouched] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState("idle");
+  const submitTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+  }, []);
 
   function update(field, value) {
     const next = { ...values, [field]: value };
@@ -52,7 +57,9 @@ export default function LoginPage({ onBack, onSuccess, onSwitchToRegister }) {
     }
 
     setStatus("submitting");
-    setTimeout(() => {
+    if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+    submitTimerRef.current = setTimeout(() => {
+      submitTimerRef.current = null;
       const session = saveSession(values.email, values.remember);
       setStatus("success");
       onSuccess(session);

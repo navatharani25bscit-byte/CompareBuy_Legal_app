@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import BrandLogo from "../components/BrandLogo";
 import { saveSession } from "../utils/auth";
 
@@ -43,18 +43,31 @@ export default function RegisterPage({ onBack, onSuccess, onSwitchToLogin }) {
   const [touched, setTouched] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState("idle");
+  const submitTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+  }, []);
 
   function update(field, value) {
     const next = { ...values, [field]: value };
     setValues(next);
     if (touched[field] || status === "error") {
-      setErrors(validate(next));
+      const nextErrors = validate(next);
+      if (!next.terms && (errors.terms || status === "error")) {
+        nextErrors.terms = "Please accept the terms to create an account.";
+      }
+      setErrors(nextErrors);
     }
   }
 
   function blur(field) {
     setTouched((t) => ({ ...t, [field]: true }));
-    setErrors(validate(values));
+    const nextErrors = validate(values);
+    if (!values.terms && (errors.terms || status === "error")) {
+      nextErrors.terms = "Please accept the terms to create an account.";
+    }
+    setErrors(nextErrors);
   }
 
   function submit(e) {
@@ -70,7 +83,9 @@ export default function RegisterPage({ onBack, onSuccess, onSwitchToLogin }) {
     }
 
     setStatus("submitting");
-    setTimeout(() => {
+    if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+    submitTimerRef.current = setTimeout(() => {
+      submitTimerRef.current = null;
       const session = saveSession(values.email, true, values.name);
       setStatus("success");
       onSuccess(session);

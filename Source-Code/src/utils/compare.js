@@ -1,4 +1,4 @@
-﻿export function toMoney(value) {
+export function toMoney(value) {
   const n = Number(value);
   return Number.isFinite(n) ? n : 0;
 }
@@ -18,20 +18,21 @@ export function roundPercent(value) {
 }
 
 export function calcPriceBreakdown(input = {}) {
-  const qtyRaw = Number(input.quantity);
+  const src = input && typeof input === "object" ? input : {};
+  const qtyRaw = Number(src.quantity);
   const quantity = Number.isFinite(qtyRaw) && qtyRaw > 0 ? qtyRaw : 1;
-  const unitPrice = roundMoney(Math.max(toMoney(input.price), 0));
+  const unitPrice = roundMoney(Math.max(toMoney(src.price), 0));
   const subtotal = roundMoney(unitPrice * quantity);
 
-  const discountType = input.discountType === "percent" ? "percent" : "amount";
-  const rawDiscount = Math.max(toMoney(input.discount), 0);
+  const discountType = src.discountType === "percent" ? "percent" : "amount";
+  const rawDiscount = Math.max(toMoney(src.discount), 0);
   const discountAmount = discountType === "percent"
     ? roundMoney((subtotal * Math.min(rawDiscount, 100)) / 100)
     : roundMoney(Math.min(rawDiscount, subtotal));
   const discountRate = subtotal > 0 ? roundPercent((discountAmount / subtotal) * 100) : 0;
 
-  const shippingAmount = roundMoney(Math.max(toMoney(input.shipping), 0));
-  const taxRate = Math.min(Math.max(toMoney(input.taxRate), 0), 100);
+  const shippingAmount = roundMoney(Math.max(toMoney(src.shipping), 0));
+  const taxRate = Math.min(Math.max(toMoney(src.taxRate), 0), 100);
   const taxable = roundMoney(Math.max(subtotal - discountAmount, 0));
   const taxAmount = roundMoney((taxable * taxRate) / 100);
   const total = roundMoney(taxable + shippingAmount + taxAmount);
@@ -84,20 +85,21 @@ export function evaluateOptions(options = [], budget) {
   const budgetValue = roundMoney(Math.max(toMoney(budget), 0));
 
   return safeOptions.map((option, index) => {
+    const opt = option && typeof option === "object" ? option : {};
     const bd = breakdowns[index];
     const total = bd.total;
     const diffFromMax = calcPriceDifference(maxTotal, total);
     const diffFromMin = calcPriceDifference(total, minTotal);
     const savingsVsMax = diffFromMax.amountDiff;
     const withinBudget = budgetValue > 0 ? total <= budgetValue : null;
-    const warranty = Math.max(toMoney(option.warrantyMonths), 0);
-    const returns = Math.max(toMoney(option.returnDays), 0);
+    const warranty = Math.max(toMoney(opt.warrantyMonths), 0);
+    const returns = Math.max(toMoney(opt.returnDays), 0);
     const priceScore = maxTotal > 0 && maxTotal !== minTotal ? (1 - total / maxTotal) * 60 : 60;
     const warrantyScore = (Math.min(warranty, 24) / 24) * 20;
     const returnScore = (Math.min(returns, 30) / 30) * 20;
     const valueScore = Math.round(priceScore + warrantyScore + returnScore);
     return {
-      ...option,
+      ...opt,
       total,
       unitPrice: bd.unitPrice,
       effectiveUnit: bd.effectiveUnit,
@@ -116,7 +118,9 @@ export function evaluateOptions(options = [], budget) {
 
 export function bestOption(options = []) {
   if (!Array.isArray(options) || !options.length) return null;
-  return options.reduce((best, current) => {
+  const list = options.filter((o) => o && typeof o === "object" && Number.isFinite(Number(o.total)));
+  if (!list.length) return null;
+  return list.reduce((best, current) => {
     if (!best) return current;
     if (Math.abs(current.total - best.total) >= 0.005) {
       return current.total < best.total ? current : best;

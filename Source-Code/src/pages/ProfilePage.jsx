@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency, roundMoney } from "../utils/compare";
 import { STORAGE_KEY } from "../utils/storage";
 import { WISHLIST_KEY } from "../utils/wishlist";
-import { DRAFT_STORAGE_KEY } from "../utils/complaintDrafts";
+import { DRAFT_STORAGE_KEY, sanitizeDraftForm } from "../utils/complaintDrafts";
 import {
   ACTIVE_COMPARISON_KEY,
   clearActiveComparison,
@@ -29,10 +29,28 @@ const DEFAULT_PREFS = {
   density: "comfortable",
 };
 
+function sanitizePrefs(input) {
+  const out = { ...DEFAULT_PREFS };
+  if (!input || typeof input !== "object" || Array.isArray(input)) return out;
+  for (const key of ["displayName", "phone", "cityState", "email", "defaultBudget"]) {
+    const val = input[key];
+    if (val !== undefined && val !== null && typeof val !== "object" && typeof val !== "function") {
+      out[key] = String(val);
+    }
+  }
+  if (GST_OPTIONS.includes(String(input.defaultGst))) out.defaultGst = String(input.defaultGst);
+  if (input.density === "compact" || input.density === "comfortable") out.density = input.density;
+  out.budgetAlerts = typeof input.budgetAlerts === "boolean" ? input.budgetAlerts : DEFAULT_PREFS.budgetAlerts;
+  out.warrantyReminders = typeof input.warrantyReminders === "boolean" ? input.warrantyReminders : DEFAULT_PREFS.warrantyReminders;
+  out.confirmDeletes = typeof input.confirmDeletes === "boolean" ? input.confirmDeletes : DEFAULT_PREFS.confirmDeletes;
+  out.language = "en";
+  return out;
+}
+
 function loadPrefs() {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    return raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : { ...DEFAULT_PREFS };
+    return raw ? sanitizePrefs(JSON.parse(raw)) : { ...DEFAULT_PREFS };
   } catch {
     return { ...DEFAULT_PREFS };
   }
@@ -85,8 +103,8 @@ export default function ProfilePage({
   onNotify,
 }) {
   const [prefs, setPrefs] = useState(loadPrefs);
-  const [displayName, setDisplayName] = useState(() => session?.name || prefs.displayName || "");
-  const [email, setEmail] = useState(() => session?.email || prefs.email || "");
+  const [displayName, setDisplayName] = useState(() => (typeof session?.name === "string" && session.name) || prefs.displayName || "");
+  const [email, setEmail] = useState(() => (typeof session?.email === "string" && session.email) || prefs.email || "");
   const [phone, setPhone] = useState(() => prefs.phone || "");
   const [cityState, setCityState] = useState(() => prefs.cityState || "");
   const [language] = useState("en");
@@ -114,7 +132,7 @@ export default function ProfilePage({
     return () => clearTimeout(timer);
   }, [dataFeedback]);
 
-  const accountLabel = displayName.trim() || session?.email?.split("@")[0] || "Guest Shopper";
+  const accountLabel = String(displayName || "").trim() || (typeof session?.email === "string" ? session.email.split("@")[0] : "") || "Guest Shopper";
   const initials = accountLabel
     .split(/\s+/)
     .slice(0, 2)
@@ -125,6 +143,7 @@ export default function ProfilePage({
     let bestTotalSum = 0;
     let totalSaved = 0;
     records.forEach((record) => {
+      if (!record || typeof record !== "object") return;
       const ev = evaluateOptions(record.options || [], record.budget);
       const winner = bestOption(ev);
       if (winner) {
@@ -280,42 +299,86 @@ export default function ProfilePage({
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result || "{}"));
-        const container = parsed?.data || parsed;
+        const parsed = JSON.parse(String(reader.result || ""));
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Invalid backup root");
+        }
+        const container =
+          parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)
+            ? parsed.data
+            : parsed;
+        const hasRecords = Array.isArray(container.records);
+        const hasWishlist = Array.isArray(container.wishlist);
+        const hasPrefs = !!(container.preferences && typeof container.preferences === "object" && !Array.isArray(container.preferences));
+        const hasDraft = !!(container.complaintDraft && typeof container.complaintDraft === "object" && !Array.isArray(container.complaintDraft));
+        const hasQuiz = typeof container.quizBestScore === "number" && Number.isFinite(container.quizBestScore);
+
+        if (container.records !== undefined && !hasRecords) throw new Error("Invalid records");
+        if (container.wishlist !== undefined && !hasWishlist) throw new Error("Invalid wishlist");
+        if (!hasRecords && !hasWishlist && !hasPrefs && !hasDraft && !hasQuiz) {
+          throw new Error("Unrecognized backup file");
+        }
+
+        const validRecords = hasRecords
+          ? container.records.filter((r) => r && typeof r === "object" && r.id && r.product)
+          : null;
+        const validWishlist = hasWishlist
+          ? container.wishlist.filter((w) => w && typeof w === "object" && w.id && w.name)
+          : null;
+        if ((validRecords && container.records.length > 0 && validRecords.length === 0) ||
+            (validWishlist && container.wishlist.length > 0 && validWishlist.length === 0)) {
+          throw new Error("No valid items in backup arrays");
+        }
+
+        const sessionName = typeof session?.name === "string" ? session.name : "";
+        const sessionEmail = typeof session?.email === "string" ? session.email : "";
         let restoredRec = 0;
         let restoredWl = 0;
+        let skipped = 0;
 
-        if (Array.isArray(container?.records) && onReplaceRecords) {
-          onReplaceRecords(container.records);
-          restoredRec = container.records.length;
+        if (validRecords) {
+          skipped += container.records.length - validRecords.length;
+          if (onReplaceRecords) {
+            onReplaceRecords(validRecords);
+          } else {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(validRecords));
+          }
+          restoredRec = validRecords.length;
         }
-        if (Array.isArray(container?.wishlist) && onReplaceWishlist) {
-          onReplaceWishlist(container.wishlist);
-          restoredWl = container.wishlist.length;
+        if (validWishlist) {
+          skipped += container.wishlist.length - validWishlist.length;
+          if (onReplaceWishlist) {
+            onReplaceWishlist(validWishlist);
+          } else {
+            localStorage.setItem(WISHLIST_KEY, JSON.stringify(validWishlist));
+          }
+          restoredWl = validWishlist.length;
         }
-        if (container?.preferences && typeof container.preferences === "object") {
-          const merged = { ...DEFAULT_PREFS, ...container.preferences, language: "en" };
+        if (hasPrefs) {
+          const merged = sanitizePrefs(container.preferences);
           savePrefs(merged);
           setPrefs(merged);
-          setDisplayName(merged.displayName || session?.name || "");
-          setEmail(merged.email || session?.email || "");
-          setPhone(merged.phone || "");
-          setCityState(merged.cityState || "");
-          setDefaultBudget(merged.defaultBudget || "25000");
-          setDefaultGst(String(merged.defaultGst ?? "18"));
-          setBudgetAlerts(merged.budgetAlerts !== false);
-          setWarrantyReminders(merged.warrantyReminders !== false);
-          setConfirmDeletes(merged.confirmDeletes !== false);
-          setDensity(merged.density || "comfortable");
+          setDisplayName(merged.displayName || sessionName);
+          setEmail(merged.email || sessionEmail);
+          setPhone(merged.phone);
+          setCityState(merged.cityState);
+          setDefaultBudget(merged.defaultBudget);
+          setDefaultGst(merged.defaultGst);
+          setBudgetAlerts(merged.budgetAlerts);
+          setWarrantyReminders(merged.warrantyReminders);
+          setConfirmDeletes(merged.confirmDeletes);
+          setDensity(merged.density);
         }
-        if (container?.complaintDraft && typeof container.complaintDraft === "object") {
-          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(container.complaintDraft));
+        if (hasDraft) {
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(sanitizeDraftForm(container.complaintDraft)));
         }
-        if (typeof container?.quizBestScore === "number") {
-          localStorage.setItem(QUIZ_BEST_KEY, String(container.quizBestScore));
+        if (hasQuiz) {
+          const clamped = Math.min(10, Math.max(0, Math.round(container.quizBestScore)));
+          localStorage.setItem(QUIZ_BEST_KEY, String(clamped));
         }
         setStorageTick((t) => t + 1);
-        setDataFeedback(`Backup imported: ${restoredRec} records, ${restoredWl} wishlist items restored.`);
+        const skipNote = skipped > 0 ? ` (${skipped} invalid item${skipped === 1 ? "" : "s"} skipped)` : "";
+        setDataFeedback(`Backup imported: ${restoredRec} records, ${restoredWl} wishlist items restored${skipNote}.`);
         if (onNotify) onNotify(`Imported backup (${restoredRec} records, ${restoredWl} wishlist).`, { label: "View history", id: "history" });
       } catch {
         setDataFeedback("Could not import file. Please select a valid CompareBuy JSON backup.");

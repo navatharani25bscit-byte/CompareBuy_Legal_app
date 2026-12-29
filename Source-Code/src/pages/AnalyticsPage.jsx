@@ -367,7 +367,7 @@ export default function AnalyticsPage({ records = [], wishlist = [], onBack, onN
       if (categoryFilter !== "All" && item.category !== categoryFilter) return false;
       if (scope === "compared" && !item.isCompared) return false;
       if (scope === "single" && item.isCompared) return false;
-      if (cutoff !== null && item.date && item.date.getTime() < cutoff) return false;
+      if (cutoff !== null && (!item.date || item.date.getTime() < cutoff)) return false;
       return true;
     });
   }, [allNormalized, categoryFilter, scope, timeframe, nowMs]);

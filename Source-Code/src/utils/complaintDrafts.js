@@ -192,17 +192,36 @@ export function createDefaultDraftForm() {
   };
 }
 
+export function sanitizeDraftForm(input) {
+  const fallback = createDefaultDraftForm();
+  if (!input || typeof input !== "object" || Array.isArray(input)) return fallback;
+  const out = { ...fallback };
+  for (const key of Object.keys(fallback)) {
+    if (key === "remedies" || key === "issueType" || typeof fallback[key] === "boolean") continue;
+    const val = input[key];
+    if (val !== undefined && val !== null && typeof val !== "object" && typeof val !== "function") {
+      out[key] = String(val);
+    }
+  }
+  if (typeof input.issueType === "string" && COMPLAINT_ISSUES.some((i) => i.id === input.issueType)) {
+    out.issueType = input.issueType;
+  }
+  if (Array.isArray(input.remedies)) {
+    const clean = input.remedies
+      .filter((r) => typeof r === "string" && r.trim())
+      .map((r) => r.trim());
+    if (clean.length) out.remedies = clean;
+  }
+  out.underWarranty = typeof input.underWarranty === "boolean" ? input.underWarranty : fallback.underWarranty;
+  return out;
+}
+
 export function loadDraftForm() {
   const fallback = createDefaultDraftForm();
   try {
     const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return fallback;
-    const merged = { ...fallback, ...parsed };
-    if (!COMPLAINT_ISSUES.some((i) => i.id === merged.issueType)) merged.issueType = "overcharging";
-    if (!Array.isArray(merged.remedies)) merged.remedies = [...createDefaultDraftForm().remedies];
-    return merged;
+    return sanitizeDraftForm(JSON.parse(raw));
   } catch {
     return fallback;
   }
@@ -228,21 +247,23 @@ function moneyOrPlaceholder(val, placeholder) {
 }
 
 export function calculateDraftAmounts(form) {
-  const paid = roundMoney(toMoney(form.amountPaid));
-  if (form.issueType === "overcharging") {
-    const expected = roundMoney(toMoney(form.expectedPrice));
+  const f = sanitizeDraftForm(form);
+  const paid = roundMoney(toMoney(f.amountPaid));
+  if (f.issueType === "overcharging") {
+    const expected = roundMoney(toMoney(f.expectedPrice));
     const excess = expected > 0 ? roundMoney(Math.max(paid - expected, 0)) : 0;
     return { paid, reference: expected, difference: excess };
   }
-  if (form.issueType === "billing") {
-    const correct = form.correctAmount !== "" ? roundMoney(toMoney(form.correctAmount)) : paid;
-    const excess = form.correctAmount !== "" ? roundMoney(Math.max(paid - correct, 0)) : 0;
+  if (f.issueType === "billing") {
+    const correct = f.correctAmount !== "" ? roundMoney(toMoney(f.correctAmount)) : paid;
+    const excess = f.correctAmount !== "" ? roundMoney(Math.max(paid - correct, 0)) : 0;
     return { paid, reference: correct, difference: excess };
   }
   return { paid, reference: 0, difference: 0 };
 }
 
-export function getMissingDraftFields(form) {
+export function getMissingDraftFields(input) {
+  const form = sanitizeDraftForm(input);
   const missing = [];
   if (!form.consumerName.trim()) missing.push("Your full name");
   if (!form.consumerAddress.trim()) missing.push("Your address");
@@ -377,7 +398,8 @@ export function blocksToPlainText(blocks) {
   }).join("\n\n");
 }
 
-export function generateComplaintBlocks(form, kind) {
+export function generateComplaintBlocks(input, kind) {
+  const form = sanitizeDraftForm(input);
   const issue = getIssueMeta(form.issueType);
   const amt = calculateDraftAmounts(form);
   const { facts } = issueSpecificNarrative(form, amt);
@@ -454,18 +476,19 @@ export function generateComplaintBlocks(form, kind) {
 }
 
 export function recordToDraftPatch(record) {
-  const opt = (record.options && record.options[0]) || {};
+  if (!record || typeof record !== "object") return {};
+  const opt = (Array.isArray(record.options) && record.options[0] && typeof record.options[0] === "object" && record.options[0]) || {};
   const shop = record.shop || opt.seller || "";
   const totalFromOpt = opt.price !== undefined ? calcPriceBreakdown(opt).total : 0;
   const amount = record.totalPaid || totalFromOpt || "";
   const dateSource = record.purchaseDate || (record.createdAt ? String(record.createdAt).slice(0, 10) : "");
   return {
-    product: record.product || "",
-    brand: record.brand || opt.brand || "",
+    product: record.product ? String(record.product) : "",
+    brand: (record.brand || opt.brand) ? String(record.brand || opt.brand) : "",
     quantity: opt.quantity !== undefined && opt.quantity !== "" ? String(opt.quantity) : "1",
-    sellerName: shop,
+    sellerName: shop ? String(shop) : "",
     amountPaid: amount !== "" ? String(amount) : "",
     expectedPrice: opt.price !== undefined && opt.price !== "" ? String(roundMoney(opt.price * (Number(opt.quantity) || 1))) : "",
-    purchaseDate: dateSource || TODAY,
+    purchaseDate: dateSource ? String(dateSource) : TODAY,
   };
 }

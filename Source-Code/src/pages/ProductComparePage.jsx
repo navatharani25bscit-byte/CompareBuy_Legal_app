@@ -32,6 +32,30 @@ function blankItem() {
   };
 }
 
+function sanitizeCompareItem(raw, seenIds) {
+  const base = blankItem();
+  if (!raw || typeof raw !== "object") return base;
+  const strFields = [
+    "name", "brand", "category", "seller", "price", "quantity",
+    "shipping", "discount", "taxRate", "warrantyMonths", "returnDays",
+  ];
+  let slotId = typeof raw.slotId === "string" && raw.slotId ? raw.slotId : base.slotId;
+  if (seenIds) {
+    while (seenIds.has(slotId)) slotId = uid();
+    seenIds.add(slotId);
+  }
+  const out = { ...base, slotId };
+  for (const k of strFields) {
+    const val = raw[k];
+    if (val !== undefined && val !== null && typeof val !== "object" && typeof val !== "function") {
+      out[k] = String(val);
+    }
+  }
+  out.discountType = raw.discountType === "amount" ? "amount" : "percent";
+  if (raw.wishlistId !== undefined) out.wishlistId = raw.wishlistId;
+  return out;
+}
+
 function fromCatalogEntry(entry) {
   return { ...entry, slotId: uid(), quantity: entry.quantity !== undefined ? String(entry.quantity) : "1", discountType: entry.discountType || "percent" };
 }
@@ -133,22 +157,31 @@ function initialSelection(seed) {
 
 function recordToItems(record) {
   const opts = Array.isArray(record?.options) ? record.options : [];
-  if (!opts.length) return [fromRecord(record)];
-  return opts.slice(0, MAX_PRODUCTS).map((opt) => ({
-    slotId: uid(),
-    name: opt.productName || (opt.notes ? String(opt.notes).split(" · ")[0] : record.product || "Product"),
-    brand: opt.brand || record.brand || "",
-    category: record.category || "Electronics",
-    seller: opt.seller || record.shop || "",
-    price: opt.price !== undefined && opt.price !== null ? String(opt.price) : "",
-    quantity: opt.quantity !== undefined && opt.quantity !== null ? String(opt.quantity) : "1",
-    shipping: opt.shipping !== undefined && opt.shipping !== null ? String(opt.shipping) : "0",
-    discount: opt.discount !== undefined && opt.discount !== null ? String(opt.discount) : "0",
-    discountType: opt.discountType === "amount" ? "amount" : "percent",
-    taxRate: opt.taxRate !== undefined && opt.taxRate !== null ? String(opt.taxRate) : "0",
-    warrantyMonths: opt.warrantyMonths !== undefined && opt.warrantyMonths !== null && opt.warrantyMonths !== "" ? String(opt.warrantyMonths) : "12",
-    returnDays: opt.returnDays !== undefined && opt.returnDays !== null && opt.returnDays !== "" ? String(opt.returnDays) : "30",
-  }));
+  if (!opts.length) return [fromRecord(record || {})];
+  return opts.slice(0, MAX_PRODUCTS).map((rawOpt) => {
+    const opt = rawOpt && typeof rawOpt === "object" ? rawOpt : {};
+    const rawSeller = String(opt.seller || "");
+    const cleanSeller = typeof opt.shopName === "string" && opt.shopName.trim()
+      ? opt.shopName
+      : (typeof opt.notes === "string" && opt.notes.includes("Best overall:") && rawSeller.endsWith(")")
+          ? rawSeller.replace(/\s*\([^()]*\)\s*$/, "")
+          : (rawSeller || record.shop || ""));
+    return {
+      slotId: uid(),
+      name: opt.productName || (opt.notes ? String(opt.notes).split(" · ")[0] : record.product || "Product"),
+      brand: opt.brand || record.brand || "",
+      category: record.category || "Electronics",
+      seller: cleanSeller,
+      price: opt.price !== undefined && opt.price !== null ? String(opt.price) : "",
+      quantity: opt.quantity !== undefined && opt.quantity !== null ? String(opt.quantity) : "1",
+      shipping: opt.shipping !== undefined && opt.shipping !== null ? String(opt.shipping) : "0",
+      discount: opt.discount !== undefined && opt.discount !== null ? String(opt.discount) : "0",
+      discountType: opt.discountType === "amount" ? "amount" : "percent",
+      taxRate: opt.taxRate !== undefined && opt.taxRate !== null ? String(opt.taxRate) : "0",
+      warrantyMonths: opt.warrantyMonths !== undefined && opt.warrantyMonths !== null && opt.warrantyMonths !== "" ? String(opt.warrantyMonths) : "12",
+      returnDays: opt.returnDays !== undefined && opt.returnDays !== null && opt.returnDays !== "" ? String(opt.returnDays) : "30",
+    };
+  });
 }
 
 function formatSavedDate(iso) {
@@ -162,7 +195,10 @@ export default function ProductComparePage({ records, wishlist = [], seed, onBac
   const [items, setItems] = useState(() => {
     if (seed) return initialSelection(seed);
     const saved = loadActiveComparison();
-    if (saved?.items?.length) return saved.items;
+    if (saved?.items?.length) {
+      const seenIds = new Set();
+      return saved.items.slice(0, MAX_PRODUCTS).map((it) => sanitizeCompareItem(it, seenIds));
+    }
     return initialSelection(null);
   });
   const [pickerValue, setPickerValue] = useState("");
@@ -411,6 +447,8 @@ export default function ProductComparePage({ records, wishlist = [], seed, onBac
       options: comparison.evaluated.map((ev, idx) => ({
         id: uid(),
         seller: `${ev.seller} (${items[idx].name.trim().slice(0, 28)})`,
+        shopName: String(items[idx].seller || "Store").trim() || "Store",
+        productName: items[idx].name.trim(),
         brand: items[idx].brand?.trim() || "",
         price: ev.price,
         quantity: ev.quantity,

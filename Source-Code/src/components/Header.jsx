@@ -133,7 +133,7 @@ export default function Header({
             <div className="cb-auth-group">
               <button type="button" className="cb-user-pill" onClick={() => go("profile")} title={session.email}>
                 <span className="cb-user-avatar">{(session.name || session.email || "U").charAt(0).toUpperCase()}</span>
-                <span className="cb-user-name">{(session.name || "User").split(" ")[0]}</span>
+                <span className="cb-user-name">{String(session.name || "User").split(" ")[0]}</span>
               </button>
               <button type="button" className="cb-signout-btn cb-hide-sm" onClick={onLogout}>
                 Sign out

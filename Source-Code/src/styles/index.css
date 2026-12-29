@@ -8911,3 +8911,5 @@ body .app .cd-page {
 @media (max-width: 640px) {
   .pfs-top-pill { align-items: flex-start; }
 }
+
+.input-wrap input:has(+ .password-toggle) { padding-right: 76px; }

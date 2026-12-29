@@ -1,4 +1,4 @@
-﻿import Hero from "../components/Hero";
+import Hero from "../components/Hero";
 import QuickActions from "../components/QuickActions";
 import FeatureHighlights from "../components/FeatureHighlights";
 import ProcessStrip from "../components/ProcessStrip";

@@ -246,7 +246,9 @@ export default function App() {
   }
 
   function handleReplaceRecords(nextRecords) {
-    const safe = Array.isArray(nextRecords) ? nextRecords : [];
+    const safe = Array.isArray(nextRecords)
+      ? nextRecords.filter((item) => item && typeof item === "object" && item.id && item.product)
+      : [];
     const persisted = saveRecords(safe);
     setRecords(safe);
     if (safe.length === 0) {
@@ -258,7 +260,9 @@ export default function App() {
   }
 
   function handleReplaceWishlist(nextWishlist) {
-    const safe = Array.isArray(nextWishlist) ? nextWishlist : [];
+    const safe = Array.isArray(nextWishlist)
+      ? nextWishlist.filter((item) => item && typeof item === "object" && item.id && item.name)
+      : [];
     const persisted = saveWishlist(safe);
     setWishlist(safe);
     return persisted;

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatCurrency, calcPriceBreakdown } from "../utils/compare";
 import { uid } from "../utils/storage";
 
