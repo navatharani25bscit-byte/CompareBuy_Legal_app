@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5cf9ffd] - 2026-12-29 21:07:05 IST
+
+- **Progression**: `6583147` --> `21beedb` --> `5cf9ffd`
+- **Old Commit Hash**: `6583147` (changelog commit: `21beedb`)
+- **New Commit Hash**: `5cf9ffd`
+- **Timestamp (IST)**: `2026-12-29 21:07:05 IST`
+- **Commit Message**: `feat(brand): add shopping bag and price comparison SVG logo across app`
+
+### Progression Summary
+Designed an original CompareBuy SVG logo in BrandLogo.jsx combining an ivory shopping bag and champagne-gold handle with two comparison price bars (longer navy vs shorter teal) and an orange best-price check on a navy-to-teal rounded tile, using useId for collision-free gradient IDs.
+Propagated the mark automatically to Header, Footer, Login, and Register through BrandLogo, added it to About.jsx (styled in index.css) and the HeroIllustration card header, and kept READMEs and public/logo.svg plus public/favicon.svg in sync.
+Verified SVG XML validity with .NET XML parsing, npm run lint (0 issues), and npm run build (succeeded in 541ms with logo.svg and favicon.svg present in dist/).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__21-02-26.log (279 bytes at commit time) opened a fresh keylogger session at 21:02:26 in VS Code.
+It records typing the logo prompt: "Create an original professional CompareBuy SVG logo using a shopping bag and price comparison symbol. Use it throughout the app." (with minor backspace corrections on "Compare" and trailing punctuation).
+After the logo was implemented and reported for staging review, the user replied "commit it" without typing a custom message, directly authorizing staging and committing the 8 logo files.
+
+---
+
 ## [6583147] - 2026-12-29 20:50:28 IST
 
 - **Progression**: `68fa685` --> `2bd732c` --> `6583147`
