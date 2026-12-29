@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import Header from "./components/Header";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -13,8 +13,19 @@ import Footer from "./components/Footer";
 import AddPurchaseModal from "./components/AddPurchaseModal";
 import ConfirmDialog from "./components/ConfirmDialog";
 import { loadRecords, saveRecords, STORAGE_KEY, uid } from "./utils/storage";
+import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency, toMoney } from "./utils/compare";
 import { loadSession, clearSession, updateSessionName } from "./utils/auth";
 import { loadWishlist, saveWishlist, WISHLIST_KEY } from "./utils/wishlist";
+
+function recordBestTotal(record) {
+  const opts = Array.isArray(record?.options) ? record.options : [];
+  if (opts.length) {
+    const win = bestOption(evaluateOptions(opts, record.budget));
+    if (win) return win.total;
+  }
+  if (record?.totalPaid !== undefined) return toMoney(record.totalPaid);
+  return calcPriceBreakdown(record || {}).total;
+}
 
 const PAGE_IDS = ["home", "dashboard", "compare", "history", "awareness", "complaint", "about"];
 const ROUTE_ALIASES = { purchases: "history", analystics: "analytics" };
@@ -37,6 +48,7 @@ export default function App() {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
+  const [lastDeleted, setLastDeleted] = useState(null);
   const [toast, setToast] = useState("");
   const [toastTarget, setToastTarget] = useState({ label: "View history", id: "history" });
 
@@ -55,7 +67,10 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return undefined;
-    const timer = setTimeout(() => setToast(""), 4500);
+    const timer = setTimeout(() => {
+      setToast("");
+      setLastDeleted(null);
+    }, 5500);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -170,13 +185,18 @@ export default function App() {
       .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     const persisted = saveRecords(next);
     setRecords(next);
+    setLastDeleted(null);
+    if (isEdit && selectedRecord && selectedRecord.id === record.id) {
+      setSelectedRecord(record);
+      setOpenCounter((c) => c + 1);
+    }
     setToastTarget({ label: "View history", id: "history" });
     if (!persisted) {
       setToast("Warning: changes could not be saved to localStorage in this browser.");
     } else if (!isEdit) {
-      setToast(`Saved "${record.product}" to localStorage.`);
+      setToast(`Saved "${record.product}" — dashboard & statistics updated.`);
     } else {
-      setToast(`Updated "${record.product}" in localStorage.`);
+      setToast(`Updated "${record.product}" — dashboard, analytics & history updated.`);
     }
   }
 
@@ -236,17 +256,53 @@ export default function App() {
 
   function confirmDelete() {
     if (!pendingDelete) return;
-    const next = records.filter((r) => r.id !== pendingDelete.id);
-    saveRecords(next);
+    const removed = pendingDelete;
+    const next = records.filter((r) => r.id !== removed.id);
+    const persisted = saveRecords(next);
     setRecords(next);
-    if (selectedRecord && selectedRecord.id === pendingDelete.id) {
+    if (selectedRecord && selectedRecord.id === removed.id) {
       setSelectedRecord(null);
       setOpenCounter((c) => c + 1);
     }
-    setToastTarget({ label: "View history", id: "history" });
-    setToast(`Deleted "${pendingDelete.product}" from your saved records.`);
+    setLastDeleted(removed);
+    setToastTarget({ label: "Undo delete", action: "undo" });
+    setToast(
+      persisted
+        ? `Deleted "${removed.product}" — stats updated (${next.length} saved).`
+        : `Deleted "${removed.product}" from session (localStorage unavailable).`
+    );
     setPendingDelete(null);
   }
+
+  function handleUndoDelete() {
+    if (!lastDeleted) return;
+    const restored = [lastDeleted, ...records.filter((r) => r.id !== lastDeleted.id)]
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+    const persisted = saveRecords(restored);
+    setRecords(restored);
+    setToastTarget({ label: "View history", id: "history" });
+    setToast(
+      persisted
+        ? `Restored "${lastDeleted.product}" — dashboard & statistics updated.`
+        : `Restored "${lastDeleted.product}" in session (localStorage unavailable).`
+    );
+    setLastDeleted(null);
+  }
+
+  const deleteImpactDetails = useMemo(() => {
+    if (!pendingDelete) return [];
+    const removedTotal = recordBestTotal(pendingDelete);
+    const currentTotal = records.reduce((sum, r) => sum + recordBestTotal(r), 0);
+    const nextTotal = Math.max(0, currentTotal - removedTotal);
+    const seller = pendingDelete.shop || pendingDelete.options?.[0]?.seller || "—";
+    return [
+      { label: "Record", value: pendingDelete.product },
+      { label: "Category / Store", value: `${pendingDelete.category || "Other"} · ${seller}` },
+      { label: "Record amount", value: formatCurrency(removedTotal) },
+      { label: "Saved records", value: `${records.length} → ${Math.max(0, records.length - 1)}`, highlight: true },
+      { label: "Total spending", value: `${formatCurrency(currentTotal)} → ${formatCurrency(nextTotal)}`, highlight: true },
+    ];
+  }, [pendingDelete, records]);
 
   function handleLogout() {
     clearSession();
@@ -374,17 +430,33 @@ export default function App() {
         title="Delete saved purchase record?"
         message={
           pendingDelete
-            ? `Are you sure you want to delete "${pendingDelete.product}"? This will permanently remove it from your saved records and localStorage. This action cannot be undone.`
+            ? `Delete "${pendingDelete.product}" from your saved records? Related statistics across your Dashboard, Analytics, and Purchase History will update automatically.`
             : ""
         }
-        confirmLabel="Yes, delete"
+        details={deleteImpactDetails}
+        note="You can undo this deletion briefly from the confirmation toast."
+        confirmLabel="Yes, delete record"
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}
       />
       {toast && (
         <div className="app-toast" role="status">
           <span>{toast}</span>
-          <button className="app-toast-link" onClick={() => { const target = toastTarget.id; setToast(""); navigate(target); }}>{toastTarget.label}</button>
+          <button
+            className="app-toast-link"
+            onClick={() => {
+              if (toastTarget.action === "undo") {
+                handleUndoDelete();
+              } else {
+                const target = toastTarget.id;
+                setToast("");
+                setLastDeleted(null);
+                navigate(target);
+              }
+            }}
+          >
+            {toastTarget.label}
+          </button>
         </div>
       )}
     </div>

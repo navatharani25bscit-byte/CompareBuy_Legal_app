@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency, toMoney } from "../utils/compare";
 
 const CHART_COLORS = ["#1f8a7a", "#1b3a54", "#de7a3a", "#c89a3d", "#3a889e", "#64748b"];
@@ -264,7 +264,7 @@ function CategoryDonutChart({ categories, totalSpend, activeIdx, onSelect }) {
   );
 }
 
-export default function Dashboard({ records = [], onOpenCompare, onOpenHistory, onOpenRecord, onAddPurchase }) {
+export default function Dashboard({ records = [], onOpenCompare, onOpenHistory, onOpenRecord, onAddPurchase, onEdit, onDelete }) {
   const [range, setRange] = useState("all");
   const [recentFilter, setRecentFilter] = useState("all");
   const [activeTrendIdx, setActiveTrendIdx] = useState(null);
@@ -907,9 +907,31 @@ export default function Dashboard({ records = [], onOpenCompare, onOpenHistory, 
                       </td>
                       <td className="recent-date">{shortDate(item.raw.purchaseDate || item.raw.updatedAt || item.raw.createdAt)}</td>
                       <td>
-                        <button type="button" className="btn btn-ghost btn-small" onClick={() => onOpenRecord(item.raw)}>
-                          Open →
-                        </button>
+                        <div className="dbx-row-actions">
+                          <button type="button" className="btn btn-ghost btn-small" onClick={() => onOpenRecord(item.raw)}>
+                            Open
+                          </button>
+                          {onEdit && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-small"
+                              onClick={() => onEdit(item.raw)}
+                              aria-label={`Edit ${item.raw.product}`}
+                            >
+                              Edit
+                            </button>
+                          )}
+                          {onDelete && (
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-small danger"
+                              onClick={() => onDelete(item.raw.id)}
+                              aria-label={`Delete ${item.raw.product}`}
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

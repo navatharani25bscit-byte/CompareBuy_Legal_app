@@ -6144,3 +6144,46 @@ body .app .cd-page {
   .phx-count { margin-left: 0; width: 100%; }
   .phx-card-grid { grid-template-columns: 1fr; padding: 14px; }
 }
+
+
+/* ============================================================
+   Confirmation Impact Preview & Dashboard Row Actions (.cdx-*)
+   ============================================================ */
+.cdx-impact-box {
+  margin: 14px 0 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f6f9fb;
+  border: 1px solid #dfe9ef;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+}
+.cdx-impact-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cdx-impact-row span { color: var(--ink-muted); }
+.cdx-impact-row strong { color: var(--navy-900); text-align: right; }
+.cdx-impact-row.is-highlight {
+  padding-top: 6px;
+  border-top: 1px dashed #d6e2e9;
+}
+.cdx-impact-row.is-highlight strong { color: #b54337; }
+.cdx-note {
+  margin: 0 0 6px !important;
+  font-size: 0.76rem !important;
+  color: var(--ink-soft) !important;
+}
+
+.dbx-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
