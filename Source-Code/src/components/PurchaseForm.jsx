@@ -1,8 +1,14 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { formatCurrency, calcPriceBreakdown } from "../utils/compare";
 import { uid } from "../utils/storage";
 
-const TODAY = new Date().toISOString().slice(0, 10);
+function todayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
 
 const CATEGORIES = [
   "Electronics",
@@ -27,8 +33,65 @@ const PAYMENT_METHODS = [
 
 const POPULAR_BRANDS = ["Sony", "Apple", "Samsung", "Bosch", "Nike", "Philips", "LG", "Dell", "Lenovo", "Anker"];
 const POPULAR_SHOPS = ["Amazon.in", "Flipkart", "Croma", "Reliance Digital", "Vijay Sales", "Tata Neu", "JioMart", "Myntra", "IKEA"];
+const QUICK_SHOPS = ["Amazon.in", "Flipkart", "Croma", "Reliance Digital"];
+const GST_SLABS = ["0", "5", "12", "18", "28"];
 
-function initialForm() {
+const FIELD_ORDER = [
+  "product",
+  "brand",
+  "category",
+  "shop",
+  "quantity",
+  "price",
+  "purchaseDate",
+  "discount",
+  "taxRate",
+  "shipping",
+  "warrantyMonths",
+  "returnDays",
+];
+
+const FIELD_ID_SUFFIX = {
+  product: "product",
+  brand: "brand",
+  category: "category",
+  shop: "shop",
+  quantity: "quantity",
+  price: "price",
+  purchaseDate: "date",
+  discount: "discount",
+  taxRate: "tax",
+  shipping: "shipping",
+  warrantyMonths: "warranty",
+  returnDays: "returns",
+};
+
+const FIELD_LABELS = {
+  product: "Product Name",
+  brand: "Brand",
+  category: "Category",
+  shop: "Shop",
+  quantity: "Quantity",
+  price: "Price",
+  purchaseDate: "Purchase Date",
+  discount: "Discount",
+  taxRate: "GST / Tax",
+  shipping: "Shipping",
+  warrantyMonths: "Warranty",
+  returnDays: "Return Window",
+};
+
+const REQUIRED_CORE_FIELDS = [
+  "product",
+  "brand",
+  "category",
+  "shop",
+  "quantity",
+  "price",
+  "purchaseDate",
+];
+
+function initialForm(today) {
   return {
     product: "",
     brand: "",
@@ -40,10 +103,10 @@ function initialForm() {
     discount: "",
     shipping: "",
     taxRate: "",
-    purchaseDate: TODAY,
+    purchaseDate: today,
     warrantyMonths: "12",
     returnDays: "30",
-    paymentMethod: "Credit Card",
+    paymentMethod: "UPI / Bank Transfer",
     notes: "",
   };
 }
@@ -52,24 +115,33 @@ function isNonNegativeNumber(val) {
   return val === "" || (val !== null && Number.isFinite(Number(val)) && Number(val) >= 0);
 }
 
-function validateForm(values) {
+function validateForm(values, today) {
   const errors = {};
-  if (!values.product.trim()) {
+  const prod = values.product.trim();
+  if (!prod) {
     errors.product = "Product name is required.";
-  } else if (values.product.trim().length < 2) {
+  } else if (prod.length < 2) {
     errors.product = "Product name must be at least 2 characters.";
+  } else if (prod.length > 120) {
+    errors.product = "Product name must be 120 characters or less.";
   }
 
-  if (!values.brand.trim()) {
+  const brand = values.brand.trim();
+  if (!brand) {
     errors.brand = "Brand is required.";
+  } else if (brand.length < 2) {
+    errors.brand = "Brand must be at least 2 characters.";
   }
 
   if (!values.category.trim()) {
     errors.category = "Please select a category.";
   }
 
-  if (!values.shop.trim()) {
+  const shop = values.shop.trim();
+  if (!shop) {
     errors.shop = "Shop or store name is required.";
+  } else if (shop.length < 2) {
+    errors.shop = "Shop name must be at least 2 characters.";
   }
 
   if (values.quantity === "" || values.quantity === null) {
@@ -88,9 +160,9 @@ function validateForm(values) {
   } else {
     const p = Number(values.price);
     if (!Number.isFinite(p) || p <= 0) {
-      errors.price = "Enter a price greater than 0.";
+      errors.price = "Enter a price greater than ₹0.";
     } else if (p > 10000000) {
-      errors.price = "Price must be 10,000,000 or less.";
+      errors.price = "Price must be ₹1,00,00,000 or less.";
     }
   }
 
@@ -110,7 +182,7 @@ function validateForm(values) {
   }
 
   if (!isNonNegativeNumber(values.taxRate) || (values.taxRate !== "" && Number(values.taxRate) > 100)) {
-    errors.taxRate = "Tax rate must be between 0% and 100%.";
+    errors.taxRate = "GST / Tax rate must be between 0% and 100%.";
   }
 
   if (!isNonNegativeNumber(values.warrantyMonths) || !Number.isInteger(Number(values.warrantyMonths)) || Number(values.warrantyMonths) > 240) {
@@ -123,15 +195,19 @@ function validateForm(values) {
 
   if (!values.purchaseDate) {
     errors.purchaseDate = "Purchase date is required.";
-  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(values.purchaseDate) || Number.isNaN(new Date(values.purchaseDate + "T00:00:00").getTime())) {
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(values.purchaseDate) || Number.isNaN(new Date(`${values.purchaseDate}T00:00:00`).getTime())) {
     errors.purchaseDate = "Enter a valid purchase date.";
+  } else if (values.purchaseDate < "2000-01-01") {
+    errors.purchaseDate = "Purchase date must be in year 2000 or later.";
+  } else if (today && values.purchaseDate > today) {
+    errors.purchaseDate = "Purchase date cannot be in the future.";
   }
 
   return errors;
 }
 
-function formFromRecord(record) {
-  if (!record) return initialForm();
+function formFromRecord(record, today) {
+  if (!record) return initialForm(today);
   const opt = (record.options && record.options[0]) || {};
   const val = (top, nested) => {
     const v = top !== undefined ? top : nested;
@@ -148,44 +224,71 @@ function formFromRecord(record) {
     discount: val(record.discount, opt.discount),
     shipping: val(record.shipping, opt.shipping),
     taxRate: val(record.taxRate, opt.taxRate),
-    purchaseDate: record.purchaseDate || (record.createdAt ? String(record.createdAt).slice(0, 10) : TODAY),
+    purchaseDate: record.purchaseDate || (record.createdAt ? String(record.createdAt).slice(0, 10) : today),
     warrantyMonths: val(opt.warrantyMonths, 12) || "0",
     returnDays: val(opt.returnDays, 30) || "0",
-    paymentMethod: record.paymentMethod || opt.paymentMethod || "Credit Card",
+    paymentMethod: record.paymentMethod || opt.paymentMethod || "UPI / Bank Transfer",
     notes: record.notes || opt.notes || "",
   };
 }
 
 export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Purchase", idPrefix = "pf", record }) {
   const isEditing = Boolean(record);
-  const [form, setForm] = useState(() => formFromRecord(record));
+  const [today] = useState(() => todayIso());
+  const [form, setForm] = useState(() => formFromRecord(record, today));
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
+
+  useEffect(() => {
+    if (!savedNotice) return undefined;
+    const t = setTimeout(() => setSavedNotice(""), 4000);
+    return () => clearTimeout(t);
+  }, [savedNotice]);
 
   function update(field, value) {
     const next = { ...form, [field]: value };
     setForm(next);
+    if (savedNotice) setSavedNotice("");
     if (touched[field] || submitted) {
-      setErrors(validateForm(next));
+      setErrors(validateForm(next, today));
     }
   }
 
   function blur(field) {
     setTouched((t) => ({ ...t, [field]: true }));
-    setErrors(validateForm(form));
+    setErrors(validateForm(form, today));
+  }
+
+  function handleReset() {
+    setForm(isEditing ? formFromRecord(record, today) : initialForm(today));
+    setErrors({});
+    setTouched({});
+    setSubmitted(false);
+    setSavedNotice("");
   }
 
   function handleSubmit(e) {
     e.preventDefault();
     setSubmitted(true);
-    const nextErrors = validateForm(form);
+    const nextErrors = validateForm(form, today);
     setErrors(nextErrors);
     setTouched({
       product: true, brand: true, category: true, shop: true, quantity: true, price: true,
       discount: true, shipping: true, taxRate: true, warrantyMonths: true, returnDays: true, purchaseDate: true,
     });
-    if (Object.keys(nextErrors).length > 0) return;
+
+    const invalidKeys = FIELD_ORDER.filter((key) => Boolean(nextErrors[key]));
+    if (invalidKeys.length > 0) {
+      const firstKey = invalidKeys[0];
+      const targetId = `${idPrefix}-${FIELD_ID_SUFFIX[firstKey]}`;
+      const el = typeof document !== "undefined" ? document.getElementById(targetId) : null;
+      if (el && typeof el.focus === "function") {
+        el.focus();
+      }
+      return;
+    }
 
     const qty = Number(form.quantity);
     const unitPrice = Number(form.price);
@@ -230,6 +333,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
       category: form.category,
       shop: form.shop.trim(),
       quantity: qty,
+      price: unitPrice,
       purchaseDate: form.purchaseDate,
       discount: discountVal,
       discountType: form.discountType,
@@ -246,12 +350,18 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
 
     onSave(savedRecord, isEditing);
     if (!isEditing) {
-      setForm(initialForm());
+      setForm(initialForm(today));
       setErrors({});
       setTouched({});
       setSubmitted(false);
+      setSavedNotice(`Saved "${savedRecord.product}" (${formatCurrency(breakdown.total)}) to your records.`);
     }
   }
+
+  const liveErrors = validateForm(form, today);
+  const completedRequiredCount = REQUIRED_CORE_FIELDS.filter((f) => !liveErrors[f]).length;
+  const requiredPct = Math.round((completedRequiredCount / REQUIRED_CORE_FIELDS.length) * 100);
+  const allRequiredReady = completedRequiredCount === REQUIRED_CORE_FIELDS.length;
 
   const breakdown = calcPriceBreakdown({
     price: form.price,
@@ -263,14 +373,61 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
   });
 
   const showErr = (field) => (touched[field] || submitted) && errors[field];
+  const isValid = (field) => touched[field] && !errors[field] && REQUIRED_CORE_FIELDS.includes(field);
+  const activeErrorKeys = submitted ? FIELD_ORDER.filter((k) => Boolean(errors[k])) : [];
   const taxPctLabel = form.taxRate !== "" && Number(form.taxRate) >= 0 ? `${Number(form.taxRate)}%` : "0%";
   const discLabel = form.discountType === "percent" ? `Discount (${form.discount || 0}%)` : "Discount";
 
   return (
-    <form className="purchase-entry-form" onSubmit={handleSubmit} noValidate>
+    <form className="purchase-entry-form pfx-form" onSubmit={handleSubmit} noValidate>
+      <div className="pfx-status-bar">
+        <div className="pfx-progress-meta">
+          <span className={`pfx-ready-badge${allRequiredReady ? " is-ready" : ""}`}>
+            {allRequiredReady ? "Ready to save" : `${completedRequiredCount} / ${REQUIRED_CORE_FIELDS.length} required fields`}
+          </span>
+          <span className="pfx-progress-hint">
+            Product, brand, category, quantity, shop, date &amp; price are required.
+          </span>
+        </div>
+        <div className="pfx-progress-track" aria-hidden="true">
+          <span style={{ width: `${requiredPct}%` }} />
+        </div>
+      </div>
+
+      {savedNotice && (
+        <div className="pfx-saved-banner" role="status">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="8" fill="currentColor" fillOpacity="0.14" />
+            <path d="m5.5 9.2 2.3 2.3 4.7-5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span>{savedNotice}</span>
+        </div>
+      )}
+
+      {activeErrorKeys.length > 0 && (
+        <div className="pfx-error-summary" role="alert">
+          <strong>Please fix {activeErrorKeys.length} field{activeErrorKeys.length === 1 ? "" : "s"} before saving:</strong>
+          <div className="pfx-error-chips">
+            {activeErrorKeys.map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="pfx-error-chip"
+                onClick={() => {
+                  const el = document.getElementById(`${idPrefix}-${FIELD_ID_SUFFIX[key]}`);
+                  if (el && typeof el.focus === "function") el.focus();
+                }}
+              >
+                {FIELD_LABELS[key]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="purchase-calc-layout">
         <div className="purchase-form-grid">
-          <div className={`pf-field pf-col-2 ${showErr("product") ? "has-error" : ""}`}>
+          <div className={`pf-field pf-col-2 ${showErr("product") ? "has-error" : ""} ${isValid("product") ? "is-valid" : ""}`}>
             <label htmlFor={`${idPrefix}-product`}>Product Name <span className="req">*</span></label>
             <input
               id={`${idPrefix}-product`}
@@ -279,13 +436,14 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
               value={form.product}
               onChange={(e) => update("product", e.target.value)}
               onBlur={() => blur("product")}
+              aria-required="true"
               aria-invalid={Boolean(showErr("product"))}
               aria-describedby={showErr("product") ? `${idPrefix}-product-err` : undefined}
             />
             {showErr("product") && <p className="field-error" id={`${idPrefix}-product-err`} role="alert">{errors.product}</p>}
           </div>
 
-          <div className={`pf-field ${showErr("brand") ? "has-error" : ""}`}>
+          <div className={`pf-field ${showErr("brand") ? "has-error" : ""} ${isValid("brand") ? "is-valid" : ""}`}>
             <label htmlFor={`${idPrefix}-brand`}>Brand <span className="req">*</span></label>
             <input
               id={`${idPrefix}-brand`}
@@ -295,6 +453,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
               value={form.brand}
               onChange={(e) => update("brand", e.target.value)}
               onBlur={() => blur("brand")}
+              aria-required="true"
               aria-invalid={Boolean(showErr("brand"))}
               aria-describedby={showErr("brand") ? `${idPrefix}-brand-err` : undefined}
             />
@@ -304,13 +463,14 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
             {showErr("brand") && <p className="field-error" id={`${idPrefix}-brand-err`} role="alert">{errors.brand}</p>}
           </div>
 
-          <div className={`pf-field ${showErr("category") ? "has-error" : ""}`}>
+          <div className={`pf-field ${showErr("category") ? "has-error" : ""} ${isValid("category") ? "is-valid" : ""}`}>
             <label htmlFor={`${idPrefix}-category`}>Category <span className="req">*</span></label>
             <select
               id={`${idPrefix}-category`}
               value={form.category}
               onChange={(e) => update("category", e.target.value)}
               onBlur={() => blur("category")}
+              aria-required="true"
               aria-invalid={Boolean(showErr("category"))}
             >
               {(CATEGORIES.includes(form.category) ? CATEGORIES : [form.category, ...CATEGORIES]).map((c) => <option key={c} value={c}>{c}</option>)}
@@ -318,7 +478,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
             {showErr("category") && <p className="field-error" role="alert">{errors.category}</p>}
           </div>
 
-          <div className={`pf-field pf-col-2 ${showErr("shop") ? "has-error" : ""}`}>
+          <div className={`pf-field pf-col-2 ${showErr("shop") ? "has-error" : ""} ${isValid("shop") ? "is-valid" : ""}`}>
             <label htmlFor={`${idPrefix}-shop`}>Shop <span className="req">*</span></label>
             <input
               id={`${idPrefix}-shop`}
@@ -328,16 +488,32 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
               value={form.shop}
               onChange={(e) => update("shop", e.target.value)}
               onBlur={() => blur("shop")}
+              aria-required="true"
               aria-invalid={Boolean(showErr("shop"))}
               aria-describedby={showErr("shop") ? `${idPrefix}-shop-err` : undefined}
             />
             <datalist id={`${idPrefix}-shop-list`}>
               {POPULAR_SHOPS.map((s) => <option key={s} value={s} />)}
             </datalist>
+            <div className="pfx-quick-chips" aria-label="Quick shop suggestions">
+              {QUICK_SHOPS.map((shop) => (
+                <button
+                  key={shop}
+                  type="button"
+                  className={`pfx-chip${form.shop === shop ? " is-active" : ""}`}
+                  onClick={() => {
+                    update("shop", shop);
+                    setTouched((t) => ({ ...t, shop: true }));
+                  }}
+                >
+                  {shop}
+                </button>
+              ))}
+            </div>
             {showErr("shop") && <p className="field-error" id={`${idPrefix}-shop-err`} role="alert">{errors.shop}</p>}
           </div>
 
-          <div className={`pf-field ${showErr("quantity") ? "has-error" : ""}`}>
+          <div className={`pf-field ${showErr("quantity") ? "has-error" : ""} ${isValid("quantity") ? "is-valid" : ""}`}>
             <label htmlFor={`${idPrefix}-quantity`}>Quantity <span className="req">*</span></label>
             <input
               id={`${idPrefix}-quantity`}
@@ -349,13 +525,14 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
               value={form.quantity}
               onChange={(e) => update("quantity", e.target.value)}
               onBlur={() => blur("quantity")}
+              aria-required="true"
               aria-invalid={Boolean(showErr("quantity"))}
               aria-describedby={showErr("quantity") ? `${idPrefix}-qty-err` : undefined}
             />
             {showErr("quantity") && <p className="field-error" id={`${idPrefix}-qty-err`} role="alert">{errors.quantity}</p>}
           </div>
 
-          <div className={`pf-field ${showErr("price") ? "has-error" : ""}`}>
+          <div className={`pf-field ${showErr("price") ? "has-error" : ""} ${isValid("price") ? "is-valid" : ""}`}>
             <label htmlFor={`${idPrefix}-price`}>Price (per unit) <span className="req">*</span></label>
             <div className="price-input-affix">
               <span aria-hidden="true">₹</span>
@@ -369,6 +546,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
                 value={form.price}
                 onChange={(e) => update("price", e.target.value)}
                 onBlur={() => blur("price")}
+                aria-required="true"
                 aria-invalid={Boolean(showErr("price"))}
                 aria-describedby={showErr("price") ? `${idPrefix}-price-err` : undefined}
               />
@@ -395,7 +573,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
                 min="0"
                 step="0.01"
                 inputMode="decimal"
-                placeholder={form.discountType === "percent" ? "e.g., 10" : "e.g., 25.00"}
+                placeholder={form.discountType === "percent" ? "e.g., 10" : "e.g., 250.00"}
                 value={form.discount}
                 onChange={(e) => update("discount", e.target.value)}
                 onBlur={() => blur("discount")}
@@ -424,6 +602,18 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
                 aria-describedby={showErr("taxRate") ? `${idPrefix}-tax-err` : undefined}
               />
               <span aria-hidden="true">%</span>
+            </div>
+            <div className="pfx-quick-chips" aria-label="Common GST slabs">
+              {GST_SLABS.map((slab) => (
+                <button
+                  key={slab}
+                  type="button"
+                  className={`pfx-chip pfx-chip-compact${form.taxRate === slab ? " is-active" : ""}`}
+                  onClick={() => update("taxRate", slab)}
+                >
+                  {slab}%
+                </button>
+              ))}
             </div>
             {showErr("taxRate") && <p className="field-error" id={`${idPrefix}-tax-err`} role="alert">{errors.taxRate}</p>}
           </div>
@@ -487,14 +677,17 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
             {showErr("returnDays") && <p className="field-error" id={`${idPrefix}-ret-err`} role="alert">{errors.returnDays}</p>}
           </div>
 
-          <div className={`pf-field ${showErr("purchaseDate") ? "has-error" : ""}`}>
+          <div className={`pf-field ${showErr("purchaseDate") ? "has-error" : ""} ${isValid("purchaseDate") ? "is-valid" : ""}`}>
             <label htmlFor={`${idPrefix}-date`}>Purchase Date <span className="req">*</span></label>
             <input
               id={`${idPrefix}-date`}
               type="date"
+              min="2000-01-01"
+              max={today}
               value={form.purchaseDate}
               onChange={(e) => update("purchaseDate", e.target.value)}
               onBlur={() => blur("purchaseDate")}
+              aria-required="true"
               aria-invalid={Boolean(showErr("purchaseDate"))}
               aria-describedby={showErr("purchaseDate") ? `${idPrefix}-date-err` : undefined}
             />
@@ -528,8 +721,8 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
           <div className="cbc-head">
             <span className="cbc-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-                <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" strokeWidth="1.7"/>
-                <path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+                <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
             </span>
             <div>
@@ -552,7 +745,7 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
               <dd>+{formatCurrency(breakdown.shippingAmount)}</dd>
             </div>
             <div className="cbc-line">
-              <dt>Tax ({taxPctLabel})</dt>
+              <dt>GST / Tax ({taxPctLabel})</dt>
               <dd>+{formatCurrency(breakdown.taxAmount)}</dd>
             </div>
           </dl>
@@ -567,11 +760,18 @@ export default function PurchaseForm({ onSave, onCancel, submitLabel = "Save Pur
           )}
 
           <div className="cbc-actions">
-            {onCancel && (
+            {onCancel ? (
               <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>
+            ) : (
+              <button type="button" className="btn btn-secondary" onClick={handleReset}>Reset</button>
             )}
             <button type="submit" className="btn btn-primary">{submitLabel}</button>
           </div>
+          {onCancel && (
+            <button type="button" className="pfx-reset-link" onClick={handleReset}>
+              {isEditing ? "Restore original values" : "Clear form"}
+            </button>
+          )}
         </aside>
       </div>
     </form>

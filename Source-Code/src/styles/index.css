@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --navy-950: #0f1f30;
   --navy-900: #162a3d;
   --navy-800: #1e3a52;
@@ -5579,4 +5579,157 @@ body .app .cd-page {
   .dbx-live-dot { animation: none !important; }
   .dbx-kpi, .dbx-kpi-bar span, .dbx-comp-bar-max, .dbx-comp-bar-best { transition: none !important; opacity: 1 !important; transform: none !important; }
   .dbx-kpi-bar span, .dbx-comp-bar-max, .dbx-comp-bar-best { width: var(--dbx-w, 0%) !important; }
+}
+
+
+/* ============================================================
+   Enhanced Purchase Form Validation & Helpers (.pfx-*)
+   ============================================================ */
+.pfx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pfx-status-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #f5f9fb;
+  border: 1px solid #e0eaf0;
+}
+.pfx-progress-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.pfx-ready-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #e9f0f5;
+  color: var(--navy-800);
+}
+.pfx-ready-badge.is-ready {
+  background: var(--teal-pale);
+  color: var(--teal-dark);
+}
+.pfx-progress-hint {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.pfx-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #e1ebf0;
+  overflow: hidden;
+}
+.pfx-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #176d61, #2fb8a3);
+  transition: width 260ms ease;
+}
+
+.pfx-saved-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--teal-pale);
+  border: 1px solid #b4ded7;
+  color: var(--teal-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pfx-error-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #fcf1ef;
+  border: 1px solid #efc6bf;
+  color: #9e392e;
+  font-size: 0.84rem;
+}
+.pfx-error-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pfx-error-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e7b5ad;
+  color: #9e392e;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.pfx-error-chip:hover { background: #fae1dc; }
+
+.pf-field.is-valid input,
+.pf-field.is-valid select {
+  border-color: #7cc0b5;
+}
+
+.pfx-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.pfx-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f1f6f9;
+  border: 1px solid #dbe5ec;
+  color: #364b5c;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.pfx-chip:hover {
+  background: var(--teal-pale);
+  border-color: #b7ddd7;
+  color: var(--teal-dark);
+}
+.pfx-chip.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+.pfx-chip-compact { padding: 3px 8px; }
+
+.pfx-reset-link {
+  margin-top: 10px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.pfx-reset-link:hover {
+  background: #edf3f6;
+  color: var(--navy-900);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pfx-progress-track span { transition: none !important; }
 }
