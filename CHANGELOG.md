@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [625496e] - 2026-12-29 22:41:10 IST
+
+- **Progression**: `65b390d` --> `edeeb38` --> `625496e`
+- **Old Commit Hash**: `65b390d` (changelog commit: `edeeb38`)
+- **New Commit Hash**: `625496e`
+- **Timestamp (IST)**: `2026-12-29 22:41:10 IST`
+- **Commit Message**: `feat(quiz): add interactive 10-question consumer rights quiz and English-only UI`
+
+### Progression Summary
+Created a dedicated, reusable ConsumerRightsQuiz.jsx component mounted in LegalAwarenessPage.jsx featuring 10 four-option (A–D) multiple-choice questions covering the 6 Indian consumer rights, CPA 2019, MRP overcharging, defective products, misleading ads, jurisdiction limits, Helpline 1915, evidence, and quality marks.
+Added One-by-One and All-Questions play modes, jump-to-question dots, live Score / Answered / Accuracy % / Best Score (localStorage) scoreboard, instant color-coded correct-answer highlights with legal-basis explanations, and a Results screen with an SVG score ring, filterable answer key, Retake Full Quiz, and Retry Incorrect actions.
+Also finalized the earlier "language should be only english" cleanup across indiaRights.js, LegalAwarenessPage.jsx, Awareness.jsx, About.jsx, and ProfilePage.jsx so the entire app contains zero Hindi text or language switchers.
+Appended scoped `.crq-*` styles to index.css and updated best-score saving inside `handleSelect` to avoid `react(set-state-in-effect)`; verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 641ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active VS Code session.
+After the earlier complaint-draft commit (65b390d / edeeb38), it records typing: "Create an interactive consumer rights quiz with multi-choice questions, scores,correct answers and explanations." followed by "commit it".
+A trailing line records the next profile-and-settings prompt, which is not part of this commit.
+All seven relevant files were staged and committed cleanly while leaving the three unrelated BOM-only diffs unstaged.
+
+---
+
 ## [65b390d] - 2026-12-29 22:39:09 IST
 
 - **Progression**: `8fe0d32` --> `1ba625b` --> `65b390d`
