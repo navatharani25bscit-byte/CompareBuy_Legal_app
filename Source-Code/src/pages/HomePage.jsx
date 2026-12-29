@@ -21,7 +21,7 @@ export default function HomePage({ records, selectedRecord, prefill, formKey, on
         onAddPurchase={onAddPurchase}
         onExploreRights={() => onNavigate("awareness")}
       />
-      <FeatureHighlights onNavigate={onNavigate} />
+      <FeatureHighlights onNavigate={onNavigate} onAddPurchase={onAddPurchase} onOpenComplaint={onOpenComplaint} />
       <ProcessStrip />
       <Dashboard records={records} onOpenCompare={() => onNavigate("compare")} onOpenHistory={() => onNavigate("history")} onOpenRecord={onOpenRecord} onAddPurchase={onAddPurchase} />
       <ComparisonTool key={formKey} records={records} selectedRecord={selectedRecord} prefill={prefill} onSave={onSave} onDelete={onDelete} />
