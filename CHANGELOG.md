@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [68fa685] - 2026-12-29 20:39:21 IST
+
+- **Progression**: `684aa31` --> `718e050` --> `68fa685`
+- **Old Commit Hash**: `684aa31` (changelog commit: `718e050`)
+- **New Commit Hash**: `68fa685`
+- **Timestamp (IST)**: `2026-12-29 20:39:21 IST`
+- **Commit Message**: `localize comparebuy comparison and catalog for india in INR`
+
+### Progression Summary
+Changed formatCurrency in Source-Code/src/utils/compare.js from USD (en-US) to INR (en-IN) so comparison, dashboard, form, and history totals all display in ₹.
+Replaced hardcoded $ labels with ₹ in ProductComparePage.jsx, PurchaseForm.jsx, and HeroIllustration.jsx, and labeled the tax field GST / Tax (%).
+Localized productCatalog.js, searchData.js, and shop suggestions to Indian sellers (Amazon.in, Flipkart, Croma, Reliance Digital) with INR prices and 18%/28% GST rates.
+Set index.html title to CompareBuy - Legal Awareness with an India-focused meta description; verified npm run lint (0 errors) and npm run build (succeeded in 440ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__20-00-44.log (4858 bytes at commit time) covers this session in VS Code through this commit.
+It records typing the request for a complete React + Vite "CompareBuy - Legal Awareness" app for product price comparison, purchase records, and Indian consumer rights that is professional and responsive.
+It then captures the approval "yes stage these 7 files" and the typed message "localize comparebuy comparison and catalog for india in INR", matching the 7 staged files and commit message.
+Because the complete app already existed in Source-Code/, only these approved India-localization edits were made instead of overwriting existing files.
+
+---
+
 ## [684aa31] - 2026-12-29 20:24:06 IST
 
 - **Progression**: `619f99e` --> `a8de7f5` --> `684aa31`
