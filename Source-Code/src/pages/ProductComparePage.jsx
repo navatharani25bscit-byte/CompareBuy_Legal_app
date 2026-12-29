@@ -47,15 +47,53 @@ function fromRecord(record) {
   };
 }
 
+function fromWishlistItem(entry) {
+  return {
+    slotId: uid(),
+    wishlistId: entry.id || null,
+    name: entry.name || "",
+    brand: entry.brand || "",
+    category: entry.category || "General",
+    seller: entry.seller || "",
+    price: entry.price !== undefined && entry.price !== null ? String(entry.price) : "",
+    quantity: entry.quantity !== undefined && entry.quantity !== null ? String(entry.quantity) : "1",
+    shipping: entry.shipping !== undefined && entry.shipping !== null ? String(entry.shipping) : "0",
+    discount: entry.discount !== undefined && entry.discount !== null ? String(entry.discount) : "0",
+    discountType: entry.discountType === "amount" ? "amount" : "percent",
+    taxRate: entry.taxRate !== undefined && entry.taxRate !== null ? String(entry.taxRate) : "18",
+    warrantyMonths: entry.warrantyMonths !== undefined && entry.warrantyMonths !== null && entry.warrantyMonths !== "" ? String(entry.warrantyMonths) : "12",
+    returnDays: entry.returnDays !== undefined && entry.returnDays !== null && entry.returnDays !== "" ? String(entry.returnDays) : "7",
+  };
+}
+
 function initialSelection(seed) {
+  if (seed?.type === "wishlistBatch" && Array.isArray(seed.items) && seed.items.length > 0) {
+    const mapped = seed.items.slice(0, MAX_PRODUCTS).map(fromWishlistItem);
+    if (mapped.length >= 2) return mapped;
+    const base = mapped[0];
+    const altSellers = ["Flipkart", "Amazon.in", "Croma", "Reliance Digital"];
+    const currentSeller = String(base.seller || "").toLowerCase();
+    const nextSeller = altSellers.find((s) => s.toLowerCase() !== currentSeller) || "Flipkart";
+    return [
+      base,
+      {
+        ...base,
+        slotId: uid(),
+        wishlistId: null,
+        seller: nextSeller,
+        price: String(Math.max(1, Math.round(Number(base.price || 100) * 1.04))),
+      },
+    ];
+  }
   if (seed?.item) {
     if (seed.type === "wishlist") {
-      const base = fromCatalogEntry(seed.item);
+      const base = fromWishlistItem(seed.item);
       const altSellers = ["Flipkart", "Amazon.in", "Croma", "Reliance Digital"];
       const currentSeller = String(base.seller || "").toLowerCase();
       const nextSeller = altSellers.find((s) => s.toLowerCase() !== currentSeller) || "Flipkart";
       const altOffer = {
-        ...fromCatalogEntry(seed.item),
+        ...fromWishlistItem(seed.item),
+        wishlistId: null,
         seller: nextSeller,
         price: String(Math.max(1, Math.round(Number(seed.item.price || 100) * 1.04))),
       };
@@ -112,7 +150,7 @@ function formatSavedDate(iso) {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export default function ProductComparePage({ records, seed, onBack, onSave, onDelete, onOpenStoreWorkspace, onViewHistory }) {
+export default function ProductComparePage({ records, wishlist = [], seed, onBack, onSave, onDelete, onOpenStoreWorkspace, onViewHistory, onOpenWishlist }) {
   const [items, setItems] = useState(() => initialSelection(seed));
   const [pickerValue, setPickerValue] = useState("");
   const [budget, setBudget] = useState("");
@@ -234,7 +272,14 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onDe
       setNotice(`You can compare up to ${MAX_PRODUCTS} products at a time. Remove one to add another.`);
       return;
     }
-    if (value.startsWith("record:")) {
+    if (value.startsWith("wishlist:")) {
+      const id = value.slice(9);
+      const w = (wishlist || []).find((entry) => entry.id === id);
+      if (w) {
+        setItems((prev) => [...prev, fromWishlistItem(w)]);
+        setNotice(`Added "${w.name}" (${w.seller || "Store"}) from your wishlist.`);
+      }
+    } else if (value.startsWith("record:")) {
       const id = value.slice(7);
       const rec = (records || []).find((r) => r.id === id);
       if (rec) setItems((prev) => [...prev, fromRecord(rec)]);
@@ -242,6 +287,46 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onDe
       const idx = Number(value.slice(8));
       const entry = PRODUCT_CATALOG[idx];
       if (entry) setItems((prev) => [...prev, fromCatalogEntry(entry)]);
+    }
+  }
+
+  function isWishlistItemInCompare(w) {
+    const wName = String(w.name || "").trim().toLowerCase();
+    const wSeller = String(w.seller || "").trim().toLowerCase();
+    return items.some((it) => (
+      (it.wishlistId && it.wishlistId === w.id)
+      || (String(it.name || "").trim().toLowerCase() === wName && String(it.seller || "").trim().toLowerCase() === wSeller)
+    ));
+  }
+
+  function addWishlistItem(w) {
+    setNotice("");
+    if (isWishlistItemInCompare(w)) {
+      setNotice(`"${w.name}" (${w.seller || "Store"}) is already in this comparison.`);
+      return;
+    }
+    if (items.length >= MAX_PRODUCTS) {
+      setNotice(`You can compare up to ${MAX_PRODUCTS} products at a time. Remove one to add another.`);
+      return;
+    }
+    setItems((prev) => [...prev, fromWishlistItem(w)]);
+    setNotice(`Added "${w.name}" (${w.seller || "Store"}) from your wishlist.`);
+  }
+
+  function loadAllWishlist() {
+    if (!wishlist.length) return;
+    const batch = wishlist.slice(0, MAX_PRODUCTS).map(fromWishlistItem);
+    setItems(batch);
+    setAttemptedCompare(true);
+    setNotice(
+      batch.length >= 2
+        ? `Loaded ${batch.length} saved product${batch.length === 1 ? "" : "s"} from your wishlist.`
+        : `Loaded "${batch[0].name}" from your wishlist. Add one more product to compare.`
+    );
+    if (batch.length >= 2) {
+      setTimeout(() => {
+        document.getElementById("pc-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
     }
   }
 
@@ -398,7 +483,16 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onDe
 
           <div className="pc-picker-controls">
             <select value={pickerValue} onChange={(e) => handlePickSelect(e.target.value)} aria-label="Select a product to add">
-              <option value="">+ Add from product catalog or saved records...</option>
+              <option value="">+ Add from wishlist, catalog, or saved records...</option>
+              {wishlist && wishlist.length > 0 && (
+                <optgroup label="Your saved wishlist">
+                  {wishlist.map((w) => (
+                    <option key={w.id} value={`wishlist:${w.id}`}>
+                      {w.name} — {w.seller || "Store"} ({formatCurrency(Number(w.price) || 0)})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
               <optgroup label="Product catalog">
                 {PRODUCT_CATALOG.map((p, idx) => (
                   <option key={p.name} value={`catalog:${idx}`}>{p.name} — {p.brand}</option>
@@ -424,6 +518,56 @@ export default function ProductComparePage({ records, seed, onBack, onSave, onDe
               {!selectionValid ? "Select at least 2 products to run a comparison." : notice}
             </div>
           )}
+
+          <div className="pcw-strip" role="region" aria-label="Saved wishlist quick compare">
+            <div className="pcw-strip-head">
+              <div>
+                <span className="pcw-badge">Wishlist ({wishlist.length})</span>
+                <strong>Compare directly from your wishlist</strong>
+              </div>
+              <div className="pcw-strip-actions">
+                {wishlist.length >= 2 && (
+                  <button type="button" className="btn btn-primary btn-small" onClick={loadAllWishlist}>
+                    Load wishlist ({Math.min(MAX_PRODUCTS, wishlist.length)})
+                  </button>
+                )}
+                {onOpenWishlist && (
+                  <button type="button" className="btn btn-ghost btn-small" onClick={onOpenWishlist}>
+                    Open Wishlist →
+                  </button>
+                )}
+              </div>
+            </div>
+            {wishlist.length === 0 ? (
+              <p className="pcw-empty">No wishlist items saved yet. Add products to your wishlist to compare them here in one click.</p>
+            ) : (
+              <div className="pcw-chips">
+                {wishlist.map((w) => {
+                  const inCompare = isWishlistItemInCompare(w);
+                  const wTotal = calcPriceBreakdown({
+                    price: w.price,
+                    quantity: w.quantity || 1,
+                    shipping: w.shipping || 0,
+                    discount: w.discount || 0,
+                    discountType: w.discountType || "percent",
+                    taxRate: w.taxRate ?? 18,
+                  }).total;
+                  return (
+                    <button
+                      key={w.id}
+                      type="button"
+                      className={`pcw-chip${inCompare ? " is-added" : ""}`}
+                      onClick={() => addWishlistItem(w)}
+                      title={inCompare ? "Already in comparison" : `Add ${w.name} from ${w.seller} to comparison`}
+                    >
+                      <span className="pcw-chip-name">{inCompare ? "✓ " : "+ "}{w.name}</span>
+                      <small>{w.seller || "Store"} · {formatCurrency(wTotal)}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         {items.length > 0 && (

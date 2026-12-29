@@ -229,6 +229,16 @@ export default function App() {
     navigate("compare", { keepSeed: true });
   }
 
+  function handleCompareWishlistItems(items) {
+    if (!Array.isArray(items) || items.length === 0) return;
+    if (items.length === 1) {
+      handleCompareWishlistItem(items[0]);
+      return;
+    }
+    setCompareSeed({ type: "wishlistBatch", items: items.slice(0, 4) });
+    navigate("compare", { keepSeed: true });
+  }
+
   function handleUpdateProfileName(name) {
     const updated = updateSessionName(name);
     if (updated) setSession(updated);
@@ -356,12 +366,14 @@ export default function App() {
         <ProductComparePage
           key={openCounter}
           records={records}
+          wishlist={wishlist}
           seed={compareSeed}
           onBack={goHome}
           onSave={handleSave}
           onDelete={requestDelete}
           onOpenStoreWorkspace={() => openStoreWorkspace(null)}
           onViewHistory={() => navigate("history")}
+          onOpenWishlist={() => navigate("wishlist")}
         />
       )}
       {view === "complaint" && (
@@ -377,6 +389,7 @@ export default function App() {
           onAdd={handleAddToWishlist}
           onRemove={handleRemoveFromWishlist}
           onCompareItem={handleCompareWishlistItem}
+          onCompareItems={handleCompareWishlistItems}
           onBack={goHome}
         />
       )}

@@ -13,12 +13,76 @@ function breakdownFor(item) {
   });
 }
 
-export default function WishlistPage({ items = [], onAdd, onRemove, onCompareItem, onBack }) {
+const MAX_COMPARE = 4;
+
+export default function WishlistPage({ items = [], onAdd, onRemove, onCompareItem, onCompareItems, onBack }) {
   const [selection, setSelection] = useState("0");
   const [customName, setCustomName] = useState("");
   const [seller, setSeller] = useState(PRODUCT_CATALOG[0].seller);
   const [price, setPrice] = useState(PRODUCT_CATALOG[0].price);
   const [formError, setFormError] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [compareNotice, setCompareNotice] = useState("");
+
+  const activeSelectedIds = useMemo(
+    () => selectedIds.filter((id) => items.some((it) => it.id === id)),
+    [selectedIds, items]
+  );
+
+  const selectedItems = useMemo(
+    () => activeSelectedIds.map((id) => items.find((it) => it.id === id)).filter(Boolean),
+    [activeSelectedIds, items]
+  );
+
+  function toggleSelect(id) {
+    setCompareNotice("");
+    setSelectedIds((prev) => {
+      const cleaned = prev.filter((x) => items.some((it) => it.id === x));
+      if (cleaned.includes(id)) return cleaned.filter((x) => x !== id);
+      if (cleaned.length >= MAX_COMPARE) {
+        setCompareNotice(`You can compare up to ${MAX_COMPARE} wishlist products at a time.`);
+        return cleaned;
+      }
+      return [...cleaned, id];
+    });
+  }
+
+  function handleSelectTop() {
+    setCompareNotice("");
+    const ids = items.slice(0, MAX_COMPARE).map((it) => it.id);
+    setSelectedIds(ids);
+  }
+
+  function handleClearSelection() {
+    setCompareNotice("");
+    setSelectedIds([]);
+  }
+
+  function handleCompareSelected() {
+    if (selectedItems.length < 2) {
+      setCompareNotice("Select at least 2 wishlist products to compare them side by side.");
+      return;
+    }
+    setCompareNotice("");
+    if (onCompareItems) {
+      onCompareItems(selectedItems);
+    } else {
+      onCompareItem(selectedItems[0]);
+    }
+  }
+
+  function handleCompareAll() {
+    if (items.length < 2) {
+      if (items[0]) onCompareItem(items[0]);
+      return;
+    }
+    setCompareNotice("");
+    if (onCompareItems) {
+      onCompareItems(items.slice(0, MAX_COMPARE));
+    } else {
+      onCompareItem(items[0]);
+    }
+  }
 
   const isCustom = selection === "custom";
   const selectedProduct = isCustom ? null : PRODUCT_CATALOG[Number(selection)] || PRODUCT_CATALOG[0];
@@ -198,48 +262,100 @@ export default function WishlistPage({ items = [], onAdd, onRemove, onCompareIte
                 <p>Add a product from the form to keep track of prices, warranty, and return windows before making a decision.</p>
               </div>
             ) : (
-              <div className="wl-grid">
-                {items.map((item) => {
-                  const b = breakdownFor(item);
-                  return (
-                    <article key={item.id} className="card wl-item-card">
-                      <div className="wl-item-head">
-                        <span className="wl-category-tag">{item.category || "General"}</span>
+              <>
+                <div className="card wlx-compare-bar" role="region" aria-label="Compare saved wishlist products">
+                  <div className="wlx-compare-info">
+                    <strong>Compare saved products directly</strong>
+                    <span>
+                      {items.length >= 2
+                        ? activeSelectedIds.length > 0
+                          ? `${activeSelectedIds.length} of max ${MAX_COMPARE} selected for side-by-side comparison.`
+                          : `Tick 2–${MAX_COMPARE} wishlist cards or compare your top ${Math.min(MAX_COMPARE, items.length)} saved items right away.`
+                        : "Save one more product to compare wishlist items against each other, or click Compare Price below."}
+                    </span>
+                  </div>
+                  <div className="wlx-compare-actions">
+                    {items.length >= 2 && (
+                      <>
+                        {activeSelectedIds.length === 0 ? (
+                          <button type="button" className="btn btn-outline-teal btn-small" onClick={handleSelectTop}>
+                            Select {Math.min(MAX_COMPARE, items.length)}
+                          </button>
+                        ) : (
+                          <button type="button" className="btn btn-ghost btn-small" onClick={handleClearSelection}>
+                            Clear ({activeSelectedIds.length})
+                          </button>
+                        )}
                         <button
                           type="button"
-                          className="wl-remove-btn"
-                          aria-label={`Remove ${item.name} from wishlist`}
-                          title="Remove from wishlist"
-                          onClick={() => onRemove(item.id)}
+                          className="btn btn-primary btn-small"
+                          onClick={activeSelectedIds.length >= 2 ? handleCompareSelected : handleCompareAll}
                         >
-                          ✕
+                          {activeSelectedIds.length >= 2
+                            ? `Compare Selected (${activeSelectedIds.length})`
+                            : `Compare Wishlist (${Math.min(MAX_COMPARE, items.length)})`}
                         </button>
-                      </div>
-                      <h3>{item.name}</h3>
-                      <p className="wl-seller-line">
-                        Sold by <strong>{item.seller}</strong>
-                      </p>
-                      <div className="wl-price-row">
-                        <span className="wl-final-price">{formatCurrency(b.total)}</span>
-                        <span className="wl-unit-price">Listed {formatCurrency(Number(item.price))}</span>
-                      </div>
-                      <ul className="wl-meta-list">
-                        <li>Discount: {Number(item.discount || 0)}{item.discountType === "amount" ? " ₹" : "%"}</li>
-                        <li>GST: {item.taxRate ?? 18}% • Shipping: {Number(item.shipping || 0) === 0 ? "Free" : formatCurrency(Number(item.shipping))}</li>
-                        <li>Warranty: {item.warrantyMonths || 0} mo • Returns: {item.returnDays || 0} days</li>
-                      </ul>
-                      <div className="wl-item-actions">
-                        <button type="button" className="btn btn-primary btn-small" onClick={() => onCompareItem(item)}>
-                          Compare Price
-                        </button>
-                        <button type="button" className="btn btn-ghost btn-small danger" onClick={() => onRemove(item.id)}>
-                          Remove
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                      </>
+                    )}
+                  </div>
+                  {compareNotice && <p className="wlx-compare-notice" role="status">{compareNotice}</p>}
+                </div>
+
+                <div className="wl-grid">
+                  {items.map((item) => {
+                    const b = breakdownFor(item);
+                    const isSelected = activeSelectedIds.includes(item.id);
+                    return (
+                      <article key={item.id} className={`card wl-item-card${isSelected ? " wlx-selected" : ""}`}>
+                        <div className="wl-item-head">
+                          <div className="wlx-head-left">
+                            <label className="wlx-select-check">
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => toggleSelect(item.id)}
+                                aria-label={`Select ${item.name} from ${item.seller} for comparison`}
+                              />
+                              <span>{isSelected ? "Selected" : "Compare"}</span>
+                            </label>
+                            <span className="wl-category-tag">{item.category || "General"}</span>
+                          </div>
+                          <button
+                            type="button"
+                            className="wl-remove-btn"
+                            aria-label={`Remove ${item.name} from wishlist`}
+                            title="Remove from wishlist"
+                            onClick={() => onRemove(item.id)}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <h3>{item.name}</h3>
+                        <p className="wl-seller-line">
+                          Sold by <strong>{item.seller}</strong>
+                        </p>
+                        <div className="wl-price-row">
+                          <span className="wl-final-price">{formatCurrency(b.total)}</span>
+                          <span className="wl-unit-price">Listed {formatCurrency(Number(item.price))}</span>
+                        </div>
+                        <ul className="wl-meta-list">
+                          <li>Discount: {Number(item.discount || 0)}{item.discountType === "amount" ? " ₹" : "%"}</li>
+                          <li>GST: {item.taxRate ?? 18}% • Shipping: {Number(item.shipping || 0) === 0 ? "Free" : formatCurrency(Number(item.shipping))}</li>
+                          <li>Warranty: {item.warrantyMonths || 0} mo • Returns: {item.returnDays || 0} days</li>
+                        </ul>
+                        <div className="wl-item-actions">
+                          <button type="button" className="btn btn-primary btn-small" onClick={() => onCompareItem(item)}>
+                            Compare Price
+                          </button>
+                          <button type="button" className="btn btn-ghost btn-small danger" onClick={() => onRemove(item.id)}>
+                            Remove
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </div>

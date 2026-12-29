@@ -6826,3 +6826,190 @@ body .app .cd-page {
   .pcs-section { padding: 18px 16px; }
   .pcs-modal-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* =========================================================
+   Wishlist ↔ Product Comparison Direct Connection
+   ========================================================= */
+.wlx-compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 15px 18px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #f1fbf8 0%, #f8fbfd 100%);
+  border: 1px solid #bce2da;
+}
+.wlx-compare-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  flex: 1;
+}
+.wlx-compare-info strong {
+  font-size: 0.94rem;
+  color: var(--navy-900);
+}
+.wlx-compare-info span {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.wlx-compare-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wlx-compare-notice {
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #7c4a12;
+  background: #fff5e6;
+  border: 1px solid #f2d2a2;
+}
+.wlx-head-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wlx-select-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f0f5f8;
+  border: 1px solid #d5e2ea;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  cursor: pointer;
+  user-select: none;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.wlx-select-check:hover {
+  border-color: var(--teal);
+  background: #eaf7f4;
+}
+.wlx-select-check input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--teal-dark);
+  cursor: pointer;
+}
+.wl-item-card.wlx-selected {
+  border-color: var(--teal);
+  background: #f6fdfb;
+  box-shadow: 0 0 0 2px rgba(24, 134, 122, 0.14), 0 12px 24px rgba(15, 34, 52, 0.08);
+}
+.wl-item-card.wlx-selected .wlx-select-check {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #ffffff;
+}
+
+.pcw-strip {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3faf9 0%, #f8fafc 100%);
+  border: 1px solid #cde5df;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pcw-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pcw-strip-head > div:first-child {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pcw-strip-head strong {
+  font-size: 0.88rem;
+  color: var(--navy-900);
+}
+.pcw-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #fff1e6;
+  color: #b4561b;
+  border: 1px solid #f4cfb0;
+}
+.pcw-strip-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pcw-empty {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--ink-muted);
+}
+.pcw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pcw-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #cfe0e6;
+  color: var(--navy-900);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+.pcw-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--teal);
+  box-shadow: 0 6px 14px rgba(15, 34, 52, 0.08);
+}
+.pcw-chip-name {
+  font-size: 0.81rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pcw-chip small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pcw-chip.is-added {
+  background: #e9f7f4;
+  border-color: #6bbfb2;
+  color: var(--teal-dark);
+}
+.pcw-chip.is-added small {
+  color: #2f6c65;
+}
+
+@media (max-width: 640px) {
+  .wlx-compare-bar { padding: 13px 14px; }
+  .pcw-strip { padding: 12px; }
+  .pcw-chip { flex: 1 1 100%; }
+}
