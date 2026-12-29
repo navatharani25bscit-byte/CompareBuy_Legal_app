@@ -36,3 +36,21 @@ export function clearSession() {
     // ignore storage errors
   }
 }
+
+export function updateSessionName(name) {
+  const clean = (name || "").trim();
+  if (!clean) return null;
+  try {
+    for (const store of [localStorage, sessionStorage]) {
+      const raw = store.getItem(SESSION_KEY);
+      if (!raw) continue;
+      const current = JSON.parse(raw);
+      const next = { ...current, name: clean };
+      store.setItem(SESSION_KEY, JSON.stringify(next));
+      return next;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}

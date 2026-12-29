@@ -6,6 +6,8 @@ const LINKS = [
   { id: "dashboard", label: "Dashboard" },
   { id: "compare", label: "Compare" },
   { id: "history", label: "Purchase History" },
+  { id: "wishlist", label: "Wishlist" },
+  { id: "analytics", label: "Analytics" },
   { id: "awareness", label: "Legal Awareness" },
   { id: "complaint", label: "Complaint Draft Generator" },
   { id: "about", label: "About" },

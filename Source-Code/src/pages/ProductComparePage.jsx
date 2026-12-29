@@ -48,6 +48,18 @@ function fromRecord(record) {
 
 function initialSelection(seed) {
   if (seed?.item) {
+    if (seed.type === "wishlist") {
+      const base = fromCatalogEntry(seed.item);
+      const altSellers = ["Flipkart", "Amazon.in", "Croma", "Reliance Digital"];
+      const currentSeller = String(base.seller || "").toLowerCase();
+      const nextSeller = altSellers.find((s) => s.toLowerCase() !== currentSeller) || "Flipkart";
+      const altOffer = {
+        ...fromCatalogEntry(seed.item),
+        seller: nextSeller,
+        price: String(Math.max(1, Math.round(Number(seed.item.price || 100) * 1.04))),
+      };
+      return [base, altOffer];
+    }
     if (seed.type === "record") return [fromRecord(seed.item), blankItem()];
     if (seed.type === "product") {
       const match = PRODUCT_CATALOG.find((p) => p.name.toLowerCase().includes(seed.item.label.toLowerCase()));

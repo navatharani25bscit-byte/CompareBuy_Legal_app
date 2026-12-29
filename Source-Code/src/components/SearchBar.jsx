@@ -12,7 +12,8 @@ const FILTERS = [
 
 const QUICK_TERMS = ["Headphones", "Laptop", "Sony", "Amazon"];
 
-export default function SearchBar({ records, onSelectResult }) {
+export default function SearchBar({ records, onSelectResult, variant = "hero" }) {
+  const isCompact = variant === "compact";
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("all");
@@ -65,9 +66,12 @@ export default function SearchBar({ records, onSelectResult }) {
       e.preventDefault();
       setHighlight((h) => (groups.length ? (h - 1 + groups.length) % groups.length : 0));
     } else if (e.key === "Enter") {
-      if (open && groups[highlight]) {
-        e.preventDefault();
-        choose(groups[highlight]);
+      const target = open ? (groups[highlight] || groups[0]) : groups[0];
+      e.preventDefault();
+      if (target) {
+        choose(target);
+      } else {
+        setOpen(true);
       }
     } else if (e.key === "Escape") {
       setOpen(false);
@@ -77,8 +81,17 @@ export default function SearchBar({ records, onSelectResult }) {
   const totalCount = results.products.length + results.brands.length + results.shops.length + results.records.length;
 
   return (
-    <div className="search-wrap" ref={wrapRef}>
-      <form className="search-box" onSubmit={(e) => e.preventDefault()} role="search">
+    <div className={`search-wrap${isCompact ? " search-compact" : ""}`} ref={wrapRef}>
+      <form
+        className="search-box"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const target = groups[highlight] || groups[0];
+          if (target) choose(target);
+          else setOpen(true);
+        }}
+        role="search"
+      >
         <svg className="search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
           <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2"/>
           <path d="m16.5 16.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
@@ -88,7 +101,7 @@ export default function SearchBar({ records, onSelectResult }) {
           type="text"
           className="search-input"
           value={query}
-          placeholder="Search products, brands, shops, or saved records..."
+          placeholder={isCompact ? "Search products, brands, shops..." : "Search products, brands, shops, or saved records..."}
           aria-label="Search products, brands, shops, or saved purchase records"
           aria-expanded={open}
           onFocus={() => setOpen(true)}
@@ -100,19 +113,35 @@ export default function SearchBar({ records, onSelectResult }) {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
           </button>
         )}
-        <button type="button" className="search-btn" onClick={() => { setOpen(true); if (groups[0]) choose(groups[0]); }}>
+        <button
+          type="button"
+          className="search-btn"
+          aria-label="Search"
+          onClick={() => {
+            if (!open) {
+              setOpen(true);
+              setHighlight(0);
+              inputRef.current?.focus();
+              return;
+            }
+            if (groups.length) choose(groups[highlight] || groups[0]);
+            else setOpen(true);
+          }}
+        >
           Search
         </button>
       </form>
 
-      <div className="search-quick">
-        <span className="quick-label">Popular:</span>
-        {QUICK_TERMS.map((term) => (
-          <button key={term} type="button" className="quick-chip" onClick={() => { setQuery(term); setOpen(true); inputRef.current?.focus(); }}>
-            {term}
-          </button>
-        ))}
-      </div>
+      {!isCompact && (
+        <div className="search-quick">
+          <span className="quick-label">Popular:</span>
+          {QUICK_TERMS.map((term) => (
+            <button key={term} type="button" className="quick-chip" onClick={() => { setQuery(term); setOpen(true); inputRef.current?.focus(); }}>
+              {term}
+            </button>
+          ))}
+        </div>
+      )}
 
       {open && (
         <div className="search-dropdown" role="listbox">
