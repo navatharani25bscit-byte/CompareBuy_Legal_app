@@ -34,7 +34,7 @@ export default function ProfilePage({
 }) {
   const [prefs, setPrefs] = useState(loadPrefs);
   const [displayName, setDisplayName] = useState(() => session?.name || prefs.displayName || "");
-  const [language, setLanguage] = useState(() => prefs.language || "en");
+  const [language] = useState("en");
   const [defaultBudget, setDefaultBudget] = useState(() => prefs.defaultBudget || "25000");
   const [budgetAlerts, setBudgetAlerts] = useState(() => prefs.budgetAlerts !== false);
   const [feedback, setFeedback] = useState("");
@@ -139,9 +139,8 @@ export default function ProfilePage({
               <div className="pf-field-grid">
                 <label className="pf-field">
                   <span>Preferred language</span>
-                  <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                  <select value={language} disabled aria-label="Language (English only)">
                     <option value="en">English</option>
-                    <option value="hi">हिन्दी (Hindi)</option>
                   </select>
                 </label>
                 <label className="pf-field">

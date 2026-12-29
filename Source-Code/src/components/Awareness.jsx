@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { INDIA_RIGHTS_CONTENT } from "../utils/indiaRights";
 
 const ICON_PATHS = {
@@ -42,10 +42,9 @@ const ICON_PATHS = {
 };
 
 export default function Awareness({ onOpenComplaint }) {
-  const [lang, setLang] = useState("en");
   const [openFaq, setOpenFaq] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState({});
-  const t = INDIA_RIGHTS_CONTENT[lang];
+  const t = INDIA_RIGHTS_CONTENT.en;
 
   const answeredCount = Object.keys(quizAnswers).length;
   const correctCount = t.quiz.filter((q, qi) => quizAnswers[qi] === q.correct).length;
@@ -58,14 +57,6 @@ export default function Awareness({ onOpenComplaint }) {
             <p className="eyebrow">{t.eyebrow}</p>
             <h2>{t.title}</h2>
             <p className="section-lead">{t.lead}</p>
-          </div>
-          <div className="ir-lang-switch" role="group" aria-label={t.switchLabel}>
-            <button type="button" className={`ir-lang-btn ${lang === "en" ? "active" : ""}`} onClick={() => setLang("en")} aria-pressed={lang === "en"}>
-              Simple English
-            </button>
-            <button type="button" className={`ir-lang-btn ${lang === "hi" ? "active" : ""}`} onClick={() => setLang("hi")} aria-pressed={lang === "hi"}>
-              सरल हिन्दी
-            </button>
           </div>
         </div>
 
@@ -245,7 +236,7 @@ export default function Awareness({ onOpenComplaint }) {
           </div>
         </div>
 
-        {lang === "en" && onOpenComplaint && (
+        {onOpenComplaint && (
           <div className="ir-draft-cta">
             <div>
               <span className="ir-draft-cta-kicker">Free legal drafting tool</span>

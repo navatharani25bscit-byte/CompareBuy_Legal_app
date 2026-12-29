@@ -1,21 +1,16 @@
 import { useState } from "react";
 import { INDIA_RIGHTS_CONTENT } from "../utils/indiaRights";
+import ConsumerRightsQuiz from "../components/ConsumerRightsQuiz";
 
 const RIGHT_VISUALS = {
   safety: {
     theme: "teal",
     badge: "01",
     clause: "Safety & Protection",
-    clauseHi: "सुरक्षा और बचाव",
-    highlightsEn: [
+    highlights: [
       "Check BIS / ISI, AGMARK & FSSAI safety marks before buying.",
       "Stop using hazardous items immediately and keep packaging/proof.",
       "Claim repair, replacement, refund, or product-liability compensation.",
-    ],
-    highlightsHi: [
-      "खरीदने से पहले BIS / ISI, AGMARK और FSSAI सुरक्षा मार्क जाँचें।",
-      "खतरनाक सामान का उपयोग तुरंत रोकें और पैकेजिंग व सबूत सुरक्षित रखें।",
-      "मरम्मत, बदली, रिफंड या उत्पाद-देयता मुआवज़े का दावा करें।",
     ],
     icon: (
       <svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">
@@ -36,16 +31,10 @@ const RIGHT_VISUALS = {
     theme: "navy",
     badge: "02",
     clause: "MRP & Transparency",
-    clauseHi: "MRP और पारदर्शिता",
-    highlightsEn: [
+    highlights: [
       "Verify printed MRP, net weight, expiry date, and GST breakdown.",
       "Refuse hidden packing fees or prices higher than the MRP.",
       "Save product photos, screenshots, and digital invoices.",
-    ],
-    highlightsHi: [
-      "प्रिंटेड MRP, नेट वज़न, एक्सपायरी तारीख और GST बिल की जाँच करें।",
-      "छिपे हुए पैकिंग शुल्क या MRP से अधिक दाम देने से मना करें।",
-      "उत्पाद की फोटो, स्क्रीनशॉट और डिजिटल इनवॉइस सहेज कर रखें।",
     ],
     icon: (
       <svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">
@@ -69,16 +58,10 @@ const RIGHT_VISUALS = {
     theme: "gold",
     badge: "03",
     clause: "Fair Competition",
-    clauseHi: "निष्पक्ष चुनाव",
-    highlightsEn: [
+    highlights: [
       "Say no to forced add-ons like extended warranty, covers, or insurance.",
       "Compare multiple brands, stores, and return terms side by side.",
       "You are free to buy only the product you actually want.",
-    ],
-    highlightsHi: [
-      "जबरदस्ती जोड़े गए एक्सटेंडेड वारंटी, कवर या इंश्योरेंस से मना करें।",
-      "कई ब्रांड, दुकानों और रिटर्न शर्तों की साथ-साथ तुलना करें।",
-      "आप केवल वही सामान खरीदने के लिए स्वतंत्र हैं जो आप चाहते हैं।",
     ],
     icon: (
       <svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">
@@ -102,16 +85,10 @@ const RIGHT_VISUALS = {
     theme: "indigo",
     badge: "04",
     clause: "Grievance Voice",
-    clauseHi: "शिकायत की सुनवाई",
-    highlightsEn: [
+    highlights: [
       "Contact the seller/brand in writing and note the complaint ticket ID.",
       "Escalate unresolved cases to the platform's Grievance Officer.",
       "District, State & National Consumer Commissions must hear valid claims.",
-    ],
-    highlightsHi: [
-      "विक्रेता या कंपनी को लिखित शिकायत भेजें और टिकट ID सहेजें।",
-      "समाधान न होने पर प्लेटफॉर्म के ग्रीवेंस ऑफिसर तक मामला बढ़ाएँ।",
-      "ज़िला, राज्य और राष्ट्रीय उपभोक्ता आयोग आपकी वैध शिकायत सुनते हैं।",
     ],
     icon: (
       <svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">
@@ -133,16 +110,10 @@ const RIGHT_VISUALS = {
     theme: "orange",
     badge: "05",
     clause: "Refund & Relief",
-    clauseHi: "रिफंड और राहत",
-    highlightsEn: [
+    highlights: [
       "Demand repair, brand-new replacement, or full refund for defects.",
       "Seek fair compensation for loss, injury, or unfair trade practices.",
       "File online via e-Daakhil within 2 years — no lawyer required.",
-    ],
-    highlightsHi: [
-      "खराबी पर मरम्मत, नया सामान या पूरा पैसा वापस (रिफंड) माँगें।",
-      "नुकसान, चोट या गलत व्यापार प्रथा पर उचित मुआवज़े का दावा करें।",
-      "2 साल के भीतर e-Daakhil पर ऑनलाइन शिकायत दें — वकील ज़रूरी नहीं।",
     ],
     icon: (
       <svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">
@@ -164,16 +135,10 @@ const RIGHT_VISUALS = {
     theme: "sage",
     badge: "06",
     clause: "Smart Awareness",
-    clauseHi: "स्मार्ट जागरूकता",
-    highlightsEn: [
+    highlights: [
       "Learn to spot misleading ads, fake discounts & unfair contract terms.",
       "Keep bills, warranty cards, and UPI receipts in one organized place.",
       "Use National Consumer Helpline 1915 to know your lawful options.",
-    ],
-    highlightsHi: [
-      "भ्रामक विज्ञापन, फर्जी छूट और गलत अनुबंध शर्तों को पहचानना सीखें।",
-      "बिल, वारंटी कार्ड और UPI रसीदें एक व्यवस्थित जगह सुरक्षित रखें।",
-      "सही कानूनी विकल्प जानने के लिए हेल्पलाइन 1915 का उपयोग करें।",
     ],
     icon: (
       <svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">
@@ -262,16 +227,12 @@ const ISSUE_ICONS = {
 };
 
 export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate }) {
-  const [lang, setLang] = useState("en");
   const [expandedRight, setExpandedRight] = useState(null);
   const [checkedDuties, setCheckedDuties] = useState({});
   const [issueFilter, setIssueFilter] = useState("all");
   const [openFaq, setOpenFaq] = useState(0);
-  const [quizAnswers, setQuizAnswers] = useState({});
 
-  const t = INDIA_RIGHTS_CONTENT[lang];
-  const answeredCount = Object.keys(quizAnswers).length;
-  const correctCount = t.quiz.filter((q, qi) => quizAnswers[qi] === q.correct).length;
+  const t = INDIA_RIGHTS_CONTENT.en;
   const checkedDutiesCount = Object.values(checkedDuties).filter(Boolean).length;
 
   function toggleDuty(idx) {
@@ -295,27 +256,9 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
               <span className="la-eyebrow-pill">
                 <span aria-hidden="true">⚖</span> {t.eyebrow} · CPA 2019
               </span>
-              <h1>{lang === "en" ? "Six Major Indian Consumer Rights" : "भारत के छह प्रमुख उपभोक्ता अधिकार"}</h1>
+              <h1>Six Major Indian Consumer Rights</h1>
               <p className="la-hero-lead">{t.lead}</p>
               <div className="la-hero-actions">
-                <div className="ir-lang-switch la-lang-switch" role="group" aria-label={t.switchLabel}>
-                  <button
-                    type="button"
-                    className={`ir-lang-btn ${lang === "en" ? "active" : ""}`}
-                    onClick={() => setLang("en")}
-                    aria-pressed={lang === "en"}
-                  >
-                    Simple English
-                  </button>
-                  <button
-                    type="button"
-                    className={`ir-lang-btn ${lang === "hi" ? "active" : ""}`}
-                    onClick={() => setLang("hi")}
-                    aria-pressed={lang === "hi"}
-                  >
-                    सरल हिन्दी
-                  </button>
-                </div>
                 {onOpenComplaint && (
                   <button type="button" className="btn la-btn-gold" onClick={onOpenComplaint}>
                     Draft a Complaint →
@@ -335,25 +278,13 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
           </div>
 
           <div className="la-jump-row" role="navigation" aria-label="Jump to legal awareness section">
-            <button type="button" onClick={() => scrollToBlock("la-six-rights")}>
-              {lang === "en" ? "6 Rights" : "6 अधिकार"}
-            </button>
+            <button type="button" onClick={() => scrollToBlock("la-six-rights")}>6 Rights</button>
             <button type="button" onClick={() => scrollToBlock("la-cpa")}>CPA 2019</button>
-            <button type="button" onClick={() => scrollToBlock("la-mechanisms")}>
-              {lang === "en" ? "Mechanisms" : "सुरक्षा तंत्र"}
-            </button>
-            <button type="button" onClick={() => scrollToBlock("la-resp")}>
-              {lang === "en" ? "Responsibilities" : "कर्तव्य"}
-            </button>
-            <button type="button" onClick={() => scrollToBlock("la-issues")}>
-              {lang === "en" ? "Common Issues" : "आम समस्याएँ"}
-            </button>
-            <button type="button" onClick={() => scrollToBlock("la-steps")}>
-              {lang === "en" ? "How to Complain" : "शिकायत कैसे करें"}
-            </button>
-            <button type="button" onClick={() => scrollToBlock("la-quiz")}>
-              {lang === "en" ? "Quick Quiz" : "क्विज़"}
-            </button>
+            <button type="button" onClick={() => scrollToBlock("la-mechanisms")}>Mechanisms</button>
+            <button type="button" onClick={() => scrollToBlock("la-resp")}>Responsibilities</button>
+            <button type="button" onClick={() => scrollToBlock("la-issues")}>Common Issues</button>
+            <button type="button" onClick={() => scrollToBlock("la-steps")}>How to Complain</button>
+            <button type="button" onClick={() => scrollToBlock("la-quiz")}>Quick Quiz</button>
             <button type="button" onClick={() => scrollToBlock("la-faq")}>FAQs</button>
           </div>
         </div>
@@ -363,20 +294,18 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
         <section id="la-six-rights" className="la-rights-section" aria-labelledby="la-rights-heading">
           <div className="la-section-head">
             <div>
-              <p className="eyebrow">{lang === "en" ? "Protected by Law" : "कानून द्वारा संरक्षित"}</p>
+              <p className="eyebrow">Protected by Law</p>
               <h2 id="la-rights-heading">{t.rightsTitle}</h2>
               <p className="section-lead">{t.rightsLead}</p>
             </div>
-            <span className="la-count-pill">
-              {lang === "en" ? "Consumer Protection Act, 2019" : "उपभोक्ता संरक्षण अधिनियम, 2019"}
-            </span>
+            <span className="la-count-pill">Consumer Protection Act, 2019</span>
           </div>
 
           <div className="la-rights-grid">
             {t.rights.map((r) => {
               const vis = RIGHT_VISUALS[r.id] || RIGHT_VISUALS.safety;
               const isExpanded = expandedRight === r.id;
-              const points = lang === "en" ? vis.highlightsEn : vis.highlightsHi;
+              const points = vis.highlights;
               return (
                 <article
                   key={r.id}
@@ -386,8 +315,8 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
                   <div className="la-card-top">
                     <div className="la-icon-badge">{vis.icon}</div>
                     <div className="la-meta-pills">
-                      <span className="la-num-pill">{lang === "en" ? `RIGHT ${vis.badge}` : `अधिकार ${vis.badge}`}</span>
-                      <span className="la-clause-pill">{lang === "en" ? vis.clause : vis.clauseHi}</span>
+                      <span className="la-num-pill">RIGHT {vis.badge}</span>
+                      <span className="la-clause-pill">{vis.clause}</span>
                     </div>
                   </div>
 
@@ -405,11 +334,7 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
                     aria-expanded={isExpanded}
                     onClick={() => setExpandedRight(isExpanded ? null : r.id)}
                   >
-                    <span>
-                      {isExpanded
-                        ? lang === "en" ? "Hide action tips" : "सुझाव छिपाएँ"
-                        : lang === "en" ? "What you can do" : "आप क्या कर सकते हैं"}
-                    </span>
+                    <span>{isExpanded ? "Hide action tips" : "What you can do"}</span>
                     <span aria-hidden="true">{isExpanded ? "−" : "+"}</span>
                   </button>
 
@@ -453,17 +378,15 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
             <div className="card lam-compare-card">
               <div className="lam-compare-head">
                 <h4>{t.actCompareTitle}</h4>
-                <span className="lam-badge-new">
-                  {lang === "en" ? "Modernised Law" : "आधुनिक कानून"}
-                </span>
+                <span className="lam-badge-new">Modernised Law</span>
               </div>
               <div className="lam-table-scroll">
                 <table className="lam-compare-table">
                   <thead>
                     <tr>
-                      <th>{lang === "en" ? "Feature" : "विशेषता"}</th>
-                      <th>{lang === "en" ? "CPA 1986 (Old)" : "अधिनियम 1986 (पुराना)"}</th>
-                      <th>{lang === "en" ? "CPA 2019 (Current)" : "अधिनियम 2019 (वर्तमान)"}</th>
+                      <th>Feature</th>
+                      <th>CPA 1986 (Old)</th>
+                      <th>CPA 2019 (Current)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -515,9 +438,7 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
               <p>{t.respLead}</p>
             </div>
             <span className="lam-duty-progress" role="status">
-              {lang === "en"
-                ? `${checkedDutiesCount} / ${t.responsibilities.length} habits checked`
-                : `${checkedDutiesCount} / ${t.responsibilities.length} आदतें जाँचीं`}
+              {`${checkedDutiesCount} / ${t.responsibilities.length} habits checked`}
             </span>
           </div>
           <div className="ir-resp-grid">
@@ -536,9 +457,7 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
                       {isChecked ? "✓" : String(idx + 1)}
                     </button>
                     <div>
-                      <span className="lam-duty-label">
-                        {lang === "en" ? `DUTY ${String(idx + 1).padStart(2, "0")}` : `कर्तव्य ${String(idx + 1).padStart(2, "0")}`}
-                      </span>
+                      <span className="lam-duty-label">{`DUTY ${String(idx + 1).padStart(2, "0")}`}</span>
                       <h4>{r.title}</h4>
                     </div>
                   </div>
@@ -631,56 +550,8 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
           </section>
         )}
 
-        <section id="la-quiz" className="card ir-quiz-card">
-          <div className="ir-quiz-head">
-            <div>
-              <h3>{t.quizTitle}</h3>
-              <p>{t.quizLead}</p>
-            </div>
-            <div className="ir-quiz-meta">
-              <span className="ir-quiz-score">{t.quizScoreLabel(correctCount, answeredCount, t.quiz.length)}</span>
-              {answeredCount > 0 && (
-                <button type="button" className="btn btn-ghost" onClick={() => setQuizAnswers({})}>Reset</button>
-              )}
-            </div>
-          </div>
-          <div className="ir-quiz-grid">
-            {t.quiz.map((q, qi) => {
-              const chosen = quizAnswers[qi];
-              const isAnswered = chosen !== undefined;
-              const isCorrect = chosen === q.correct;
-              return (
-                <div className="ir-quiz-q" key={q.q}>
-                  <p className="ir-quiz-prompt">{q.q}</p>
-                  <div className="ir-quiz-opts">
-                    {q.options.map((opt, oi) => {
-                      let cls = "";
-                      if (isAnswered) {
-                        if (oi === q.correct) cls = "correct";
-                        else if (oi === chosen) cls = "wrong";
-                      }
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          disabled={isAnswered}
-                          className={`ir-quiz-opt ${cls}`}
-                          onClick={() => setQuizAnswers((prev) => ({ ...prev, [qi]: oi }))}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {isAnswered && (
-                    <p className={`ir-quiz-feedback ${isCorrect ? "good" : "retry"}`}>
-                      {isCorrect ? "✓ " : "→ "}{q.explain}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        <section id="la-quiz" className="lam-section">
+          <ConsumerRightsQuiz onOpenComplaint={onOpenComplaint} />
         </section>
 
         <section id="la-steps" className="ir-two-col">
@@ -739,27 +610,17 @@ export default function LegalAwarenessPage({ onBack, onOpenComplaint, onNavigate
         {onOpenComplaint && (
           <div className="ir-draft-cta">
             <div>
-              <span className="ir-draft-cta-kicker">
-                {lang === "en" ? "Free legal drafting tool" : "मुफ़्त शिकायत ड्राफ्ट टूल"}
-              </span>
-              <h3>
-                {lang === "en"
-                  ? "Need to write a formal complaint? Generate a ready-to-send draft."
-                  : "औपचारिक शिकायत लिखनी है? भेजने के लिए तैयार ड्राफ्ट बनाएँ।"}
-              </h3>
-              <p>
-                {lang === "en"
-                  ? "For overcharging, defective products, incorrect billing, or misleading advertisements — as a seller letter, legal notice, or Consumer Commission complaint."
-                  : "ज़्यादा दाम, खराब उत्पाद, गलत बिल या भ्रामक विज्ञापन के लिए — विक्रेता पत्र, कानूनी नोटिस या उपभोक्ता आयोग शिकायत तैयार करें।"}
-              </p>
+              <span className="ir-draft-cta-kicker">Free legal drafting tool</span>
+              <h3>Need to write a formal complaint? Generate a ready-to-send draft.</h3>
+              <p>For overcharging, defective products, incorrect billing, or misleading advertisements — as a seller letter, legal notice, or Consumer Commission complaint.</p>
             </div>
             <div className="la-cta-btns">
               <button type="button" className="btn btn-primary" onClick={onOpenComplaint}>
-                {lang === "en" ? "Open Complaint Draft Generator →" : "शिकायत ड्राफ्ट खोलें →"}
+                Open Complaint Draft Generator →
               </button>
               {onNavigate && (
                 <button type="button" className="btn btn-outline-teal" onClick={() => onNavigate("compare")}>
-                  {lang === "en" ? "Compare Prices" : "दाम तुलना करें"}
+                  Compare Prices
                 </button>
               )}
             </div>

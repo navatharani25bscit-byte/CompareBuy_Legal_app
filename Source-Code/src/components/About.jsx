@@ -1,4 +1,4 @@
-﻿import BrandLogo from "./BrandLogo";
+import BrandLogo from "./BrandLogo";
 
 export default function About() {
   return (
@@ -20,7 +20,7 @@ export default function About() {
           </article>
           <article className="card about-card">
             <h3>Our solution</h3>
-            <p>This solution offers clear educational content that helps users understand the issue and possible lawful next steps, in Simple English and सरल हिन्दी.</p>
+            <p>This solution offers clear educational content that helps users understand the issue and possible lawful next steps, in Simple English.</p>
           </article>
           <article className="card about-card">
             <h3>How it helps</h3>
