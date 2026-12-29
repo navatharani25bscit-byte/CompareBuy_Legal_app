@@ -8727,3 +8727,187 @@ body .app .cd-page {
   .crq-card { padding: 18px 16px; }
   .crq-score-actions { margin-left: 0; }
 }
+
+/* =========================================================
+   Profile, Preferences & Saved Data Management
+   ========================================================= */
+.pfs-top-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #f0f7f6;
+  border: 1px solid #c2e1db;
+}
+.pfs-top-pill span {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.pfs-top-pill strong {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--teal-dark);
+}
+.pfs-city-line {
+  margin: 2px 0 6px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.pfs-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pfs-divider {
+  height: 1px;
+  background: #e6edf2;
+  margin: 14px 0 16px;
+}
+.pfs-gst-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pfs-gst-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #d1e0e8;
+  background: #f6f9fb;
+  color: var(--navy-900);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.pfs-gst-chip:hover { border-color: var(--teal); background: #eaf7f4; }
+.pfs-gst-chip.is-active {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #ffffff;
+}
+.pfs-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pfs-teal-text { color: var(--teal-dark) !important; }
+
+.pfs-data-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pfs-storage-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eaf5f3;
+  color: var(--teal-dark);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.pfs-storage-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #eaf1f5;
+  overflow: hidden;
+}
+.pfs-storage-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #176d61, #26a391);
+}
+.pfs-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pfs-hidden-input { display: none; }
+.pfs-data-feedback {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #eaf8f4;
+  border: 1px solid #9dd4cb;
+  color: var(--teal-dark);
+  font-size: 0.81rem;
+  font-weight: 600;
+}
+
+.pfs-bucket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pfs-bucket-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f7fafc;
+  border: 1px solid #e0eaf0;
+}
+.pfs-bucket-row > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pfs-bucket-row strong {
+  font-size: 0.87rem;
+  color: var(--navy-900);
+}
+.pfs-bucket-row small {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+.pfs-confirm-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pfs-danger-btn {
+  background: #b43c3c !important;
+  border-color: #b43c3c !important;
+  color: #ffffff !important;
+}
+.pfs-danger-btn:hover { background: #962f2f !important; }
+.pfs-danger-outline {
+  border-color: #dca3a3 !important;
+  color: #a63232 !important;
+}
+.pfs-danger-outline:hover {
+  background: #fdf0f0 !important;
+  border-color: #b43c3c !important;
+}
+.pfs-danger-zone {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #fdf5f5;
+  border: 1px dashed #e2b4b4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pfs-danger-zone > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pfs-danger-zone strong { font-size: 0.88rem; color: #8c2727; }
+.pfs-danger-zone small { font-size: 0.76rem; color: #7a5252; }
+
+@media (max-width: 640px) {
+  .pfs-top-pill { align-items: flex-start; }
+}

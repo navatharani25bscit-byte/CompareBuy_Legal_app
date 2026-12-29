@@ -245,6 +245,30 @@ export default function App() {
     if (updated) setSession(updated);
   }
 
+  function handleReplaceRecords(nextRecords) {
+    const safe = Array.isArray(nextRecords) ? nextRecords : [];
+    const persisted = saveRecords(safe);
+    setRecords(safe);
+    if (safe.length === 0) {
+      setSelectedRecord(null);
+      setOpenCounter((c) => c + 1);
+    }
+    setLastDeleted(null);
+    return persisted;
+  }
+
+  function handleReplaceWishlist(nextWishlist) {
+    const safe = Array.isArray(nextWishlist) ? nextWishlist : [];
+    const persisted = saveWishlist(safe);
+    setWishlist(safe);
+    return persisted;
+  }
+
+  function handleProfileToast(message, target = { label: "View history", id: "history" }) {
+    setToastTarget(target);
+    setToast(message);
+  }
+
   function openNewPurchase() {
     setEditingRecord(null);
     setAddModalOpen(true);
@@ -422,6 +446,9 @@ export default function App() {
           onOpenRegister={() => openAuth("register")}
           onLogout={handleLogout}
           onUpdateName={handleUpdateProfileName}
+          onReplaceRecords={handleReplaceRecords}
+          onReplaceWishlist={handleReplaceWishlist}
+          onNotify={handleProfileToast}
         />
       )}
       {view === "home" && (
