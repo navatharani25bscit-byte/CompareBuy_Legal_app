@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [684aa31] - 2026-12-29 20:24:06 IST
+
+- **Progression**: `619f99e` --> `a8de7f5` --> `684aa31`
+- **Old Commit Hash**: `619f99e` (changelog commit: `a8de7f5`)
+- **New Commit Hash**: `684aa31`
+- **Timestamp (IST)**: `2026-12-29 20:24:06 IST`
+- **Commit Message**: `docs: add application outcome and use statement`
+
+### Progression Summary
+Added an Application and Outcome/Use section with the supplied statement to root README.md.
+Added the same Application and Outcome/Use section to Source-Code/README.md below the problem and solution statement.
+Documented how the existing comparison form, price breakdown, value score, and best-option logic support entering details, viewing side-by-side results, and making informed choices.
+Verified with npm run lint (0 errors) and npm run build (succeeded in 477ms); only the two README files were committed.
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__20-00-44.log (4307 bytes at commit time) is the active VS Code session log and covers this request.
+It records typing "Application and Outcome/Use" and the outcome sentence about entering comparison record details, examining calculated or side-by-side results, and making a better informed choice, with backspace edits.
+It then captures "yes,stage_these_2_files" and "use_suggested", matching the two staged README files and the selected commit message.
+Earlier entries in the same log show the previous commit's approvals and message, which were already committed as 619f99e.
+
+---
+
 ## [619f99e] - 2026-12-29 20:18:46 IST
 
 - **Progression**: `0ede246` --> `619f99e`
