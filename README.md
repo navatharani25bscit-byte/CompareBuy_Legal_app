@@ -20,13 +20,24 @@ Help Indian shoppers compare product prices, track purchase spending privately, 
 6. **Complaint Draft Generator:** Seller letter, legal notice and Consumer Commission templates with National Consumer Helpline (1915) resources.
 
 ## Technical Uses
-React 19, Vite 8, JavaScript ES modules, CSS3, inline SVG charts/icons, `localStorage`/`sessionStorage`, Blob CSV/PDF export, Capacitor 9 and oxlint.
+- React 19
+- Vite 8
+- JavaScript ES modules
+- CSS3
+- inline SVG charts/icons
+- `localStorage`/`sessionStorage`
+- Blob CSV/PDF export
+- Capacitor 9 and oxlint
 
 ## Platform
-Responsive Web app (desktop and mobile browsers) and Android app via Capacitor 9.
+- Responsive Web app (desktop and mobile browsers)  
+- Android app via Capacitor 9.
 
 ## End Users
-Indian online and offline shoppers, budget-conscious buyers, students, and consumer-rights learners.
+- Indian online and offline shoppers
+- Budget-conscious buyers
+- Students
+- Consumer-Rights Learners.
 
 ## 25 Prompts Given to Create This App
 1. "localize comparebuy comparison and catalog for india in INR"
