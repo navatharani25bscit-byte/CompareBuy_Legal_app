@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [28d7ca1] - 2026-12-29 21:51:34 IST
+
+- **Progression**: `a2a32d9` --> `e8fe6b2` --> `28d7ca1`
+- **Old Commit Hash**: `a2a32d9` (changelog commit: `e8fe6b2`)
+- **New Commit Hash**: `28d7ca1`
+- **Timestamp (IST)**: `2026-12-29 21:51:34 IST`
+- **Commit Message**: `feat(dashboard): upgrade dashboard with live SVG charts, KPIs, and comparison summaries`
+
+### Progression Summary
+Upgraded Dashboard.jsx into a real-data purchase command center computed strictly from saved localStorage records, with timeframe filter pills (All time, 90 days, 30 days) and a live record-count indicator.
+Added four animated theme-striped KPI cards (Total Purchases, Total Spending in ₹, Potential Savings, and Avg. Value Score) with progress bars and plain-English helper metrics, using en-IN date and compact INR formatting.
+Built two dependency-free interactive SVG charts — Monthly Spending & Savings bar chart with hover/focus readout and Spending by Category donut chart with interactive center summary and legend — plus clickable Comparison Summaries bars, Budget & Store Insights, and a filterable Recent Purchases table (All, Compared 2+, Single).
+Appended scoped .dbx-* styles with IntersectionObserver reveal and prefers-reduced-motion support in index.css; fixed a react(purity) lint warning by capturing nowMs in state so npm run lint (0 warnings, 0 errors) and npm run build both passed.
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__21-02-26.log (2620 bytes at commit time) continues the session started at 21:02:26.
+After the earlier feature-card commit (a2a32d9 / e8fe6b2), it captures the handoff context explaining the existing five CompareBuy prompts, the problem/solution and outcome statements, and the instruction to commit future prompts to CompareBuy_Legal_app.git.
+It then records typing the dashboard request: "Create  a dashboard with purchase statistics,total spending,recent purchases and comparison summaries using attractive cards and charts with real saved data." followed directly by "/commit it".
+Only the two modified dashboard files (Dashboard.jsx and index.css) were staged and committed with the conventional commit message.
+
+---
+
 ## [a2a32d9] - 2026-12-29 21:32:54 IST
 
 - **Progression**: `5a26ba7` --> `e9466ed` --> `a2a32d9`
