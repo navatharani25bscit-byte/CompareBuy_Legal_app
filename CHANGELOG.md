@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a044e07] - 2026-12-29 22:04:13 IST
+
+- **Progression**: `4119430` --> `29fe51b` --> `a044e07`
+- **Old Commit Hash**: `4119430` (changelog commit: `29fe51b`)
+- **New Commit Hash**: `a044e07`
+- **Timestamp (IST)**: `2026-12-29 22:04:13 IST`
+- **Commit Message**: `feat(compare): add discount, GST tax fields, and calculation breakdown cards`
+
+### Progression Summary
+Added Quantity, Discount (% Off / ₹ Off), and GST / Tax (%) fields (with 0%–28% GST quick-select slab chips and cap warnings) to every seller option in ComparisonTool.jsx, bringing it in line with PurchaseForm and ProductComparePage.
+Added a live inline calculation strip inside each option card plus full normalization and persistence of quantity, discount, discountType, and taxRate on saved comparison records so Dashboard, Analytics, and History all reflect accurate final amounts.
+Expanded the Side-by-Side Results table with Subtotal, Discount, GST / Tax, Shipping, and Final Total columns, updated the winner banner and result footer metrics, and added dedicated receipt-style Calculation Breakdown cards showing step-by-step math (Subtotal − Discount = Taxable + GST + Shipping = Final).
+Appended scoped .ctx-* styles to index.css; verified npm run lint (0 warnings, 0 errors) and npm run build (passed in 669ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log (445 bytes at commit time) opened a new session at 22:01:29.
+It records typing the request: "Add discount and tax fields. Automatically calculate final purchase amounts and display a calculation breakdown'" followed by "commit it".
+Only ComparisonTool.jsx and index.css were staged and committed; unrelated UTF-8 BOM-only diffs on Dashboard.jsx and PurchaseForm.jsx were left unstaged.
+
+---
+
 ## [4119430] - 2026-12-29 22:00:47 IST
 
 - **Progression**: `28d7ca1` --> `40f556f` --> `4119430`
