@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6583147] - 2026-12-29 20:50:28 IST
+
+- **Progression**: `68fa685` --> `2bd732c` --> `6583147`
+- **Old Commit Hash**: `68fa685` (changelog commit: `2bd732c`)
+- **New Commit Hash**: `6583147`
+- **Timestamp (IST)**: `2026-12-29 20:50:28 IST`
+- **Commit Message**: `feat(home): add premium hero, welcome showcase and India shopping illustrations`
+
+### Progression Summary
+Redesigned Hero.jsx with a midnight-navy and teal gradient backdrop, champagne-gold welcome pill, welcome copy, and three icon action buttons (Compare Prices Now, Add Purchase, Explore Legal Rights).
+Updated HeroIllustration.jsx with Indian store names (Amazon.in, Flipkart, Croma), a GST tax invoice, delivery parcel box, and rupee coin alongside the existing INR prices and rights shield.
+Rebuilt QuickActions.jsx with a centered welcome section and three multi-color shopping illustrations (storefront and ₹ tag, shopping bag and bill, shield and justice scales) with CTA pill labels.
+Added scoped premium homepage styles in index.css (floating cards, gold/glass/mint buttons, responsive hero and card layouts) and fixed hero overflow so search dropdowns are not clipped; lint and build passed.
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__20-00-44.log (5270 bytes at commit time) covers this session in VS Code through this commit.
+It first records "OK" and "COMMIT_THAT" when no uncommitted files remained after the INR localization push (68fa685 / 2bd732c), followed by an explanation that the tree was clean.
+It then captures typing the homepage prompt ("Build an attractive , unique homepage with premium colors, a hero section, shopping illustrations, welcome text and clear action buttons."), a brief lock-screen switch at 20:49:17, and return to VS Code.
+Finally it records approval "yes stage these 4 files" and the instruction "commit it", after which the agent chose the conventional message "feat(home): add premium hero, welcome showcase and India shopping illustrations".
+
+---
+
 ## [68fa685] - 2026-12-29 20:39:21 IST
 
 - **Progression**: `684aa31` --> `718e050` --> `68fa685`
