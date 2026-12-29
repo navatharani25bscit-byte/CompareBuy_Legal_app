@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { evaluateOptions, bestOption, formatCurrency, calcPriceBreakdown } from "../utils/compare";
+import { exportRecordsPdf } from "../utils/exportData";
 
 function formatShortDate(value) {
   if (!value) return "—";
@@ -243,6 +244,11 @@ export default function PurchaseHistoryPage({ records, onDelete, onEdit, onOpenR
     URL.revokeObjectURL(url);
   }
 
+  function handleExportPdf() {
+    if (!filtered.length) return;
+    exportRecordsPdf(filtered.map((row) => row.raw), "Purchase & Comparison History");
+  }
+
   const detailSummary = detail ? summarizeRecord(detail) : null;
 
   return (
@@ -264,15 +270,26 @@ export default function PurchaseHistoryPage({ records, onDelete, onEdit, onOpenR
           <div className="history-page-actions">
             <button type="button" className="btn btn-outline-teal" onClick={onBack}>← Back to home</button>
             {rows.length > 0 && (
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleExportCsv}
-                disabled={filtered.length === 0}
-                title="Download filtered records as CSV for your reference"
-              >
-                Export CSV
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleExportCsv}
+                  disabled={filtered.length === 0}
+                  title="Download filtered records as CSV for your reference"
+                >
+                  Export CSV
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-teal"
+                  onClick={handleExportPdf}
+                  disabled={filtered.length === 0}
+                  title="Open print-ready PDF report of filtered records"
+                >
+                  Export PDF
+                </button>
+              </>
             )}
             <button type="button" className="btn btn-primary" onClick={onAddPurchase}>+ Add Purchase</button>
           </div>

@@ -3,6 +3,13 @@ import { evaluateOptions, bestOption, calcPriceBreakdown, formatCurrency, roundM
 import { STORAGE_KEY } from "../utils/storage";
 import { WISHLIST_KEY } from "../utils/wishlist";
 import { DRAFT_STORAGE_KEY } from "../utils/complaintDrafts";
+import {
+  ACTIVE_COMPARISON_KEY,
+  clearActiveComparison,
+  exportComparisonsCsv,
+  exportRecordsCsv,
+  exportRecordsPdf,
+} from "../utils/exportData";
 
 const PREFS_KEY = "comparebuy_profile_prefs_v1";
 const QUIZ_BEST_KEY = "comparebuy_quiz_best_v1";
@@ -61,11 +68,6 @@ function readJsonSafe(key, fallback) {
   } catch {
     return fallback;
   }
-}
-
-function csvCell(val) {
-  const s = String(val ?? "");
-  return `"${s.replaceAll('"', '""')}"`;
 }
 
 export default function ProfilePage({
@@ -145,7 +147,8 @@ export default function ProfilePage({
     const draftBytes = readRawSizeBytes(DRAFT_STORAGE_KEY);
     const prefsBytes = readRawSizeBytes(PREFS_KEY);
     const quizBytes = readRawSizeBytes(QUIZ_BEST_KEY);
-    const totalBytes = recBytes + wlBytes + draftBytes + prefsBytes + quizBytes;
+    const activeCompBytes = readRawSizeBytes(ACTIVE_COMPARISON_KEY);
+    const totalBytes = recBytes + wlBytes + draftBytes + prefsBytes + quizBytes + activeCompBytes;
     const hasDraft = draftBytes > 0;
     const quizBest = (() => {
       try {
@@ -161,6 +164,7 @@ export default function ProfilePage({
       draftBytes,
       prefsBytes,
       quizBytes,
+      activeCompBytes,
       totalBytes,
       hasDraft,
       quizBest,
@@ -251,35 +255,22 @@ export default function ProfilePage({
       setDataFeedback("No purchase records available to export as CSV.");
       return;
     }
-    const headers = ["Product", "Brand", "Category", "Shop", "Date", "Offers", "Best Total (INR)", "Savings (INR)"];
-    const rows = records.map((r) => {
-      const ev = evaluateOptions(r.options || [], r.budget);
-      const win = bestOption(ev);
-      const maxT = ev.length ? Math.max(...ev.map((o) => o.total)) : 0;
-      const bestT = win ? win.total : calcPriceBreakdown(r || {}).total;
-      const savings = win ? Math.max(0, roundMoney(maxT - win.total)) : 0;
-      return [
-        r.product || "",
-        r.brand || "",
-        r.category || "",
-        win?.seller || r.shop || "",
-        r.purchaseDate || String(r.createdAt || "").slice(0, 10),
-        ev.length || 1,
-        roundMoney(bestT),
-        savings,
-      ].map(csvCell).join(",");
-    });
-    const csv = [headers.map(csvCell).join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `comparebuy-purchases-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    exportRecordsCsv(records);
     setDataFeedback(`Exported ${records.length} purchase record${records.length === 1 ? "" : "s"} to CSV.`);
+  }
+
+  function handleExportComparisonsCsv() {
+    if (!records.length) {
+      setDataFeedback("No comparison records available to export as CSV.");
+      return;
+    }
+    exportComparisonsCsv(records);
+    setDataFeedback(`Exported detailed comparison offers from ${records.length} record${records.length === 1 ? "" : "s"} to CSV.`);
+  }
+
+  function handleExportPdf() {
+    const res = exportRecordsPdf(records, "CompareBuy Purchase & Comparison Report");
+    setDataFeedback(res.message);
   }
 
   function handleImportFile(e) {
@@ -349,7 +340,11 @@ export default function ProfilePage({
       } else if (actionId === "quiz") {
         localStorage.removeItem(QUIZ_BEST_KEY);
         setDataFeedback("Quiz best score reset to 0.");
+      } else if (actionId === "activeComp") {
+        clearActiveComparison();
+        setDataFeedback("Active comparison workspace cleared.");
       } else if (actionId === "all") {
+        clearActiveComparison();
         if (onReplaceRecords) onReplaceRecords([]);
         else localStorage.removeItem(STORAGE_KEY);
         if (onReplaceWishlist) onReplaceWishlist([]);
@@ -578,8 +573,14 @@ export default function ProfilePage({
                 <button type="button" className="btn btn-primary btn-small" onClick={handleExportJson}>
                   Download JSON Backup
                 </button>
+                <button type="button" className="btn btn-outline-teal btn-small" onClick={handleExportPdf}>
+                  Export PDF Report
+                </button>
                 <button type="button" className="btn btn-outline-teal btn-small" onClick={handleExportCsv}>
                   Export Purchases CSV
+                </button>
+                <button type="button" className="btn btn-secondary btn-small" onClick={handleExportComparisonsCsv}>
+                  Export Comparisons CSV
                 </button>
                 <button type="button" className="btn btn-secondary btn-small" onClick={() => fileInputRef.current?.click()}>
                   Import JSON Backup
@@ -619,6 +620,13 @@ export default function ProfilePage({
                     meta: `${storageInfo.hasDraft ? "Draft saved" : "Empty"} · ${formatBytes(storageInfo.draftBytes)}`,
                     btn: "Clear draft",
                     disabled: !storageInfo.hasDraft,
+                  },
+                  {
+                    id: "activeComp",
+                    title: "Active comparison workspace",
+                    meta: `${storageInfo.activeCompBytes > 0 ? "Draft saved" : "Empty"} · ${formatBytes(storageInfo.activeCompBytes)}`,
+                    btn: "Clear draft",
+                    disabled: storageInfo.activeCompBytes === 0,
                   },
                   {
                     id: "quiz",

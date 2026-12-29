@@ -2,6 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { PRODUCT_CATALOG } from "../utils/productCatalog";
 import { evaluateOptions, bestOption, calcPriceBreakdown, calcPriceDifference, formatCurrency, roundMoney } from "../utils/compare";
 import { uid } from "../utils/storage";
+import {
+  exportComparisonPdf,
+  exportComparisonsCsv,
+  exportLiveComparisonCsv,
+  exportRecordsPdf,
+  loadActiveComparison,
+  saveActiveComparison,
+} from "../utils/exportData";
 
 const MAX_PRODUCTS = 4;
 const GST_SLABS = ["0", "5", "12", "18", "28"];
@@ -151,9 +159,17 @@ function formatSavedDate(iso) {
 }
 
 export default function ProductComparePage({ records, wishlist = [], seed, onBack, onSave, onDelete, onOpenStoreWorkspace, onViewHistory, onOpenWishlist }) {
-  const [items, setItems] = useState(() => initialSelection(seed));
+  const [items, setItems] = useState(() => {
+    if (seed) return initialSelection(seed);
+    const saved = loadActiveComparison();
+    if (saved?.items?.length) return saved.items;
+    return initialSelection(null);
+  });
   const [pickerValue, setPickerValue] = useState("");
-  const [budget, setBudget] = useState("");
+  const [budget, setBudget] = useState(() => {
+    if (seed) return "";
+    return loadActiveComparison()?.budget || "";
+  });
   const [notice, setNotice] = useState("");
   const [attemptedCompare, setAttemptedCompare] = useState(false);
   const [showDiffOnly, setShowDiffOnly] = useState(false);
@@ -162,6 +178,10 @@ export default function ProductComparePage({ records, wishlist = [], seed, onBac
   const [savedCategory, setSavedCategory] = useState("All");
   const [savedScope, setSavedScope] = useState("comparisons");
   const [viewRecord, setViewRecord] = useState(null);
+
+  useEffect(() => {
+    saveActiveComparison(items, budget);
+  }, [items, budget]);
 
   useEffect(() => {
     if (!viewRecord) return undefined;
@@ -694,6 +714,29 @@ export default function ProductComparePage({ records, wishlist = [], seed, onBac
           <div className="pc-run-actions">
             <button type="button" className="btn btn-primary" onClick={runCompare}>Compare Products</button>
             <button type="button" className="btn btn-outline-teal" onClick={handleSaveComparison} disabled={!canCompare}>Save Comparison</button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={!canCompare}
+              onClick={() => {
+                exportLiveComparisonCsv(items, comparison.breakdowns, comparison.evaluated, comparison.unitPrices);
+                setNotice("Downloaded live comparison as CSV.");
+              }}
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={!canCompare}
+              onClick={() => {
+                const title = items.map((it) => it.name.trim()).filter(Boolean).join(" vs ");
+                const res = exportComparisonPdf(title || "Product Comparison", items, budget);
+                setNotice(res.message);
+              }}
+            >
+              Export PDF
+            </button>
             {notice && items.length >= 2 && <span className="pc-save-note">{notice}</span>}
           </div>
         </div>
@@ -1153,6 +1196,30 @@ export default function ProductComparePage({ records, wishlist = [], seed, onBac
               {savedCategories.map((c) => <option key={c} value={c}>{c === "All" ? "All categories" : c}</option>)}
             </select>
             <span className="count-pill">{savedComparisons.length} shown</span>
+            {savedComparisons.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => {
+                    exportComparisonsCsv(savedComparisons.map((s) => s.raw));
+                    setNotice(`Exported ${savedComparisons.length} saved record${savedComparisons.length === 1 ? "" : "s"} to CSV.`);
+                  }}
+                >
+                  Export CSV
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-teal btn-small"
+                  onClick={() => {
+                    const res = exportRecordsPdf(savedComparisons.map((s) => s.raw), "Saved Product Comparisons");
+                    setNotice(res.message);
+                  }}
+                >
+                  Export PDF
+                </button>
+              </>
+            )}
           </div>
 
           {savedComparisons.length === 0 ? (
@@ -1254,6 +1321,16 @@ export default function ProductComparePage({ records, wishlist = [], seed, onBac
 
             <div className="pf-actions">
               <button type="button" className="btn btn-secondary" onClick={() => setViewRecord(null)}>Close</button>
+              <button
+                type="button"
+                className="btn btn-outline-teal"
+                onClick={() => {
+                  const res = exportComparisonPdf(viewRecord.product, recordToItems(viewRecord), viewRecord.budget || "");
+                  setNotice(res.message);
+                }}
+              >
+                Export PDF
+              </button>
               <button type="button" className="btn btn-primary" onClick={() => loadSavedComparison(viewRecord)}>Load into Comparator</button>
             </div>
           </div>
