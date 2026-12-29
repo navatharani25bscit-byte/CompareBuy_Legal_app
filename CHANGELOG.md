@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [78cbd0d] - 2026-12-30 01:32:21 IST
+
+- **Progression**: `b05c79d` --> `7f1808f` --> `78cbd0d`
+- **Old Commit Hash**: `b05c79d` (changelog commit: `7f1808f`)
+- **New Commit Hash**: `78cbd0d`
+- **Timestamp (IST)**: `2026-12-30 01:32:21 IST`
+- **Commit Message**: `docs(readme): minimize README content`
+
+### Progression Summary
+Shortened root README.md from 2,122 words to 676 words while keeping every required section.
+Preserved the logo, app name, App ID, six features, technical uses, platform, end users, purpose, all 25 prompts, disclaimer and GitHub repository link.
+Replaced long feature descriptions, tables and explanatory notes with concise bullet lines.
+Kept minimal run commands at the bottom; no application source code was modified.
+
+### Keylogger Report
+This commit responds to the user's follow-up chat instruction to minimize README.md contents and reduce the number of words.
+The newest log setup/keylogger/Windows/logs/2026-12-30__01-00-00.log retains the original README requirements (logo, app name, app ID, six features, technical uses, platform, end users, purpose, 25 prompts, disclaimer and GitHub repository), which are all still present.
+The 25 prompt strings are unchanged from the keylogger-derived list; only surrounding prose was condensed.
+README.md alone was staged for the primary commit with the user-approved message "docs(readme): minimize README content".
+
+---
+
 ## [b05c79d] - 2026-12-30 01:28:04 IST
 
 - **Progression**: `9f76aac` --> `eb997f7` --> `b05c79d`
