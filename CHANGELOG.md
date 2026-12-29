@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fe02d46] - 2026-12-29 22:06:50 IST
+
+- **Progression**: `a044e07` --> `3954617` --> `fe02d46`
+- **Old Commit Hash**: `a044e07` (changelog commit: `3954617`)
+- **New Commit Hash**: `fe02d46`
+- **Timestamp (IST)**: `2026-12-29 22:06:50 IST`
+- **Commit Message**: `feat(history): add shop/price/type filters, sorting, card view, and CSV export`
+
+### Progression Summary
+Upgraded PurchaseHistoryPage.jsx with full en-IN date formatting, accurate winner-option discount/GST/shipping breakdown reading, and live Comparison Savings and Showing Now KPI readouts.
+Expanded search, filtering, and sorting with category, shop/seller, payment method, record type (All, Single, Compared 2+), and INR price-range filters, clickable active filter chips with Clear all, and 7 sort options including highest savings first and alphabetical A–Z/Z–A.
+Added a Table / Cards layout toggle with detailed product cards, a one-click CSV export of the currently filtered records, and an enhanced Details modal displaying taxable amount, GST percentage, and every compared offer side by side.
+Appended scoped .phx-* styles to index.css; verified npm run lint (0 warnings, 0 errors) and npm run build (passed in 694ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the session started at 22:01:29.
+After the earlier discount/tax breakdown prompt and commit (a044e07 / 3954617), it records typing: "Create a purchase history page displaying saved records with product details,search,sorting and filters." followed by "commit it".
+Only PurchaseHistoryPage.jsx and index.css were staged and committed; unrelated UTF-8 BOM-only diffs were left unstaged.
+
+---
+
 ## [a044e07] - 2026-12-29 22:04:13 IST
 
 - **Progression**: `4119430` --> `29fe51b` --> `a044e07`
