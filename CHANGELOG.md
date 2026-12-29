@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fce48b3] - 2026-12-29 22:45:07 IST
+
+- **Progression**: `37ccc84` --> `815f0ff` --> `fce48b3`
+- **Old Commit Hash**: `37ccc84` (changelog commit: `815f0ff`)
+- **New Commit Hash**: `fce48b3`
+- **Timestamp (IST)**: `2026-12-29 22:45:07 IST`
+- **Commit Message**: `feat(export): persist active comparison in localStorage and add PDF/CSV exports`
+
+### Progression Summary
+Created a zero-dependency Source-Code/src/utils/exportData.js helper providing localStorage persistence for the active side-by-side comparison workspace (`comparebuy_active_comparison_v1`) alongside existing purchase (`comparebuy_records_v1`) and wishlist (`comparebuy_wishlist_v1`) storage.
+Added reusable CSV export helpers (`exportRecordsCsv`, `exportComparisonsCsv`, `exportLiveComparisonCsv`) and styled print-to-PDF report generators (`exportRecordsPdf`, `exportComparisonPdf`) with CompareBuy branding, INR KPI strips, Lowest Unit / Better Value badges, Helpline 1915 footer, and popup-blocker handling.
+Wired PDF and CSV export actions across PurchaseHistoryPage.jsx (filtered records), ProductComparePage.jsx (live comparison, saved comparisons list, and View Details modal), and ProfilePage.jsx (including storage tracking and clear control for the active comparison workspace).
+Verified `npm run lint` (0 warnings, 0 errors) and `npm run build` (passed in 646ms).
+
+### Keylogger Report
+The newest log setup/keylogger/Windows/logs/2026-12-29__22-01-29.log continues the active VS Code session.
+After the earlier profile-and-settings commit (37ccc84 / 815f0ff), it records typing: "Implement localStorage for purchase,wishlist and comparisons. Add PDF and CSV export for purchase and comparison records." followed by "Commit it".
+A trailing partial draft line for an upcoming full testing/QA prompt appears after Commit it and was not included in this commit.
+Only exportData.js, PurchaseHistoryPage.jsx, ProductComparePage.jsx, and ProfilePage.jsx were staged and committed cleanly; the three unrelated BOM-only diffs were left unstaged.
+
+---
+
 ## [37ccc84] - 2026-12-29 22:42:56 IST
 
 - **Progression**: `625496e` --> `6b212fd` --> `37ccc84`
